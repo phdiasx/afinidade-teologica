@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Créditos · Afinidade teológica</title>
+<style>
+/* Base compartilhada por index.html e creditos.html (injetada pelo build). */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/geist-latin.woff2") format("woff2");
+}
+:root {
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #ffffff;
+  --text: #111111;      /* 18,9:1 sobre #fff */
+  --muted: #4d4d4d;     /* 8,45:1 sobre #fff */
+  --line: #e7e7ea;      /* só linhas, nunca texto */
+  --surface: #f3f4f6;   /* texto #111 sobre ela: 17,4:1 */
+  --surface-2: #e9ebef;
+  --track: #eceef2;
+  --mark: #8a8f99;      /* marcas não textuais: 3,3:1 */
+  --accent: #2F5BFF;    /* nunca usado em texto */
+  --focus: #2F5BFF;
+  color-scheme: light;
+}
+:root.is-dark {
+  --bg: #0c0c0e;
+  --text: #f2f2f2;      /* 17,6:1 */
+  --muted: #b3b3b3;     /* 9,3:1 */
+  --line: #26262b;
+  --surface: #18181c;   /* texto #f2f2f2 sobre ela: 15,9:1 */
+  --surface-2: #222228;
+  --track: #222228;
+  --mark: #80858f;      /* 5,3:1 */
+  --accent: #2F5BFF;
+  --focus: #7d97ff;     /* anel de foco: 6,6:1 sobre o fundo escuro */
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.is-light) {
+    --bg: #0c0c0e; --text: #f2f2f2; --muted: #b3b3b3; --line: #26262b; --surface: #18181c;
+    --surface-2: #222228; --track: #222228; --mark: #80858f; --focus: #7d97ff; color-scheme: dark;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #ffffff; --text: #111111; --muted: #4d4d4d; --line: #e7e7ea; --surface: #f3f4f6;
+  --surface-2: #e9ebef; --track: #eceef2; --mark: #8a8f99; --focus: #2F5BFF; color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--sans); font-size: 1.125rem; font-weight: 400; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility; font-feature-settings: "ss01" 0;
+  overflow-x: hidden;
+}
+h1, h2, h3, p { overflow-wrap: break-word; }
+a { color: var(--text); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1.5px; }
+a:hover { text-decoration-thickness: 2.5px; }
+img { max-width: 100%; }
+button { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+main:focus, h1:focus, h2:focus { outline: none; }
+.skip { position: absolute; left: 12px; top: -100px; z-index: 10; background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; }
+.skip:focus { top: 12px; }
+
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.top { position: sticky; top: 0; z-index: 4; background: var(--bg); }
+.top__in { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.brand { font-weight: 600; letter-spacing: -.01em; text-decoration: none; font-size: 1.125rem; }
+.iconbtn {
+  width: 48px; height: 48px; display: inline-grid; place-items: center; flex: none;
+  border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; padding: 0;
+}
+.iconbtn:hover { background: var(--surface); }
+.iconbtn svg { width: 24px; height: 24px; }
+.i-sun { display: none; }
+:root.is-dark .i-sun { display: block; }
+:root.is-dark .i-moon { display: none; }
+.btn {
+  font: inherit; font-weight: 600; font-size: 1.125rem; min-height: 56px; padding: 0 32px;
+  border-radius: 999px; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: transform .12s ease;
+}
+.btn:active { transform: scale(.98); }
+.btn--primary { background: var(--text); color: var(--bg); }
+.btn--primary:hover { background: #2b2b2b; }
+:root.is-dark .btn--primary:hover { background: #ffffff; }
+.btn--ghost { background: var(--surface); color: var(--text); }
+.btn--ghost:hover { background: var(--surface-2); }
+.eyebrow { font-weight: 500; color: var(--muted); margin: 0; }
+[hidden] { display: none !important; }
+@media (min-width: 960px) { .wrap { padding: 0 48px; } }
+@media (forced-colors: active) {
+  .dot[aria-pressed="true"], .pill[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+}
+
+.credits { padding: 32px 0 96px; max-width: 760px; }
+.credits h1 { font-size: clamp(2.5rem, 9vw, 4rem); letter-spacing: -.04em; line-height: 1.05; margin: 0 0 16px; }
+.credits .lead { color: var(--muted); margin: 0 0 48px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 36px; }
+.c { display: grid; grid-template-columns: 72px 1fr; gap: 20px; align-items: start; }
+.c img, .c .ini { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); }
+.c .ini { background: var(--surface); color: var(--text); border: 3px solid var(--accent); font-weight: 700; font-size: 1.5rem; }
+.c h2 { font-size: 1.25rem; font-weight: 600; margin: 0 0 6px; letter-spacing: -.01em; }
+.c p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.muted { color: var(--muted); }
+.font { margin-top: 64px; }
+.font h2 { font-size: 1.5rem; margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top__in"><a class="brand" href="./">Afinidade teológica</a></div></header>
+<main class="wrap credits">
+<h1>Créditos</h1>
+<p class="lead">Os retratos ainda não foram incluídos. Por enquanto, cada teólogo aparece com as iniciais do nome.</p>
+<ul class="list">
+<li class="c"><span class="ini" aria-hidden="true">AH</span><div><h2>Agostinho de Hipona</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">TA</span><div><h2>Tomás de Aquino</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">JR</span><div><h2>Joseph Ratzinger</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">KR</span><div><h2>Karl Rahner</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">GP</span><div><h2>Gregório Palamas</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">KW</span><div><h2>Kallistos Ware</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">ML</span><div><h2>Martinho Lutero</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">DB</span><div><h2>Dietrich Bonhoeffer</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">JC</span><div><h2>João Calvino</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">WG</span><div><h2>Wayne Grudem</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">CS</span><div><h2>Charles Spurgeon</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">BG</span><div><h2>Billy Graham</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">JW</span><div><h2>John Wesley</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">JA</span><div><h2>Jacó Armínio</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">GF</span><div><h2>Gordon Fee</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">SH</span><div><h2>Stanley Horton</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">FS</span><div><h2>Friedrich Schleiermacher</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">PT</span><div><h2>Paul Tillich</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">RB</span><div><h2>Rudolf Bultmann</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">KB</span><div><h2>Karl Barth</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+<li class="c"><span class="ini" aria-hidden="true">CL</span><div><h2>C. S. Lewis</h2><p>Sem retrato: retrato ainda não incluído.</p></div></li>
+</ul>
+<section class="font">
+<h2>Fonte tipográfica</h2>
+<p>Geist, de The Geist Project Authors (Vercel). Licença: <a href="https://openfontlicense.org/open-font-license-official-text/">SIL Open Font License 1.1</a>. Fonte: <a href="https://github.com/vercel/geist-font">https://github.com/vercel/geist-font</a>.</p>
+</section>
+<p style="margin-top:48px"><a href="./">Voltar ao teste</a></p>
+</main>
+</body>
+</html>

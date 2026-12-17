@@ -2,19 +2,38 @@
 
 Teste de 20 afirmações que estima a afinidade de quem responde com oito tradições cristãs (Católica, Ortodoxa, Luterana, Reformada, Wesleyana, Batista, Pentecostal e Liberal) e com 21 teólogos.
 
-O site é um único `index.html` estático. Não há backend, cookies, armazenamento local nem rastreamento: crença religiosa é dado pessoal sensível (LGPD, art. 5º, II), então todo o cálculo acontece no navegador. A página declara uma Content-Security-Policy com `default-src 'none'`, o que faz o próprio navegador bloquear qualquer conexão de rede, e só executa os dois scripts cujos hashes SHA-256 estão na política. A fonte (EB Garamond, SIL Open Font License 1.1) vai embutida.
+O site é estático: `index.html`, `creditos.html`, a fonte em `fonts/` e os retratos em `img/`. Não há backend, cookies, armazenamento local nem rastreamento: crença religiosa é dado pessoal sensível (LGPD, art. 5º, II), então todo o cálculo acontece no navegador. A página declara uma Content-Security-Policy com `default-src 'none'` e libera só o próprio domínio para fonte, imagens e `fetch` (usado para montar a imagem de download); scripts só rodam se o hash SHA-256 estiver na política. A página de créditos não tem script nenhum.
+
+## Visual
+
+Sem serifa (Geist, SIL Open Font License 1.1), fundo `#FFF`, texto `#111` e uma única cor de destaque, `#2F5BFF`, com tema escuro equivalente. Hierarquia por tamanho e peso. Regras verificadas pelos testes:
+
+- corpo com 18 px ou mais, peso 400 ou mais;
+- contraste de 7:1 ou mais em todo texto visível, nos dois temas (o azul de destaque, 5,2:1 sobre branco, nunca é usado em texto);
+- nenhum `opacity`, `filter`, `backdrop-filter` ou `text-shadow` em elementos visíveis;
+- gráficos em SVG; a imagem para baixar é um SVG de 360×640 rasterizado em 3x (1080×1920).
+
+Telas: início (título, frase, botão); pergunta (afirmação de até 15 palavras, escala e progresso); resultado (retrato do teólogo mais próximo, tradição e percentual; abaixo, radar e as três tradições mais próximas; quadrante, ranking completo e respostas decisivas em "Ver detalhes", fechado por padrão).
 
 ## Estrutura
 
 | Arquivo | Função |
 |---|---|
-| `index.html` | O site publicado, gerado pelo build. |
+| `index.html`, `creditos.html` | Páginas publicadas, geradas pelo build. Não edite à mão. |
 | `src/page.html` | Fonte do site. O primeiro `<script>` é só configuração (`window.QUIZ_CONFIG`: escala, eixos, perguntas, tradições, teólogos, desempates); o segundo é a lógica. |
-| `src/fonts/` | EB Garamond, subconjunto latino, woff2. |
-| `build.py` | Embute a fonte e grava os hashes dos scripts na CSP. |
+| `src/base.css` | Tokens de cor, tipografia e componentes comuns às duas páginas. |
+| `src/credits.json` | Origem, autor e licença de cada retrato; gerado por `tools/portraits.py`. |
+| `fonts/geist-latin.woff2` | Geist, subconjunto latino, eixo de peso 100–900. |
+| `img/*.webp` | Retratos 800×800. |
+| `tools/portraits.py` | Busca, verificação de licença e tratamento dos retratos. |
+| `build.py` | Injeta CSS e retratos, grava os hashes dos scripts na CSP e gera `creditos.html`. |
 | `tests/acceptance.cjs` | Critérios de aceite num Chromium real (Playwright). |
 
-Depois de editar `src/page.html`, rode `python3 build.py`. Editar `index.html` à mão quebra a CSP, porque o hash dos scripts deixa de bater.
+Depois de editar `src/`, rode `python3 build.py`. Editar `index.html` à mão quebra a CSP, porque o hash dos scripts deixa de bater.
+
+## Retratos
+
+`python3 tools/portraits.py fetch` acha cada teólogo no Wikidata (confere se é humano e o ano de nascimento), lê a imagem associada (P18), abre a página do arquivo no Commons e só aceita domínio público ou Creative Commons, com o nome da pessoa na descrição ou nas categorias. O original vai para `tools/cache/` (fora do Git). `python3 tools/portraits.py process` recorta a figura (rembg), centraliza o rosto (OpenCV, com ajuste manual quando a detecção falha), converte para preto e branco de alto contraste sobre `#2F5BFF` e grava `img/<id>.webp` em 800×800. Quem não tem imagem com licença válida aparece com as iniciais. Nenhum rosto é gerado por IA. Autor, licença e link de cada imagem ficam em `creditos.html`.
 
 ## Modelo
 
@@ -57,7 +76,7 @@ python3 build.py
 node tests/acceptance.cjs
 ```
 
-Para incluir a auditoria WCAG, instale `axe-core` e aponte `AXE_PATH` para `axe.min.js`. As capturas e o relatório JSON vão para `../capturas` (ou para `SHOTS`).
+Além dos critérios originais (respondente sintético de cada tradição em 1º lugar, perfil indefinido, desempate, sem erros no console, sem rolagem horizontal em 375 px), os testes comparam o cálculo com o da versão publicada antes do redesenho (commit `66e3920`) em mais de 3 mil respondentes aleatórios e conferem as regras de visual acima, os retratos e os créditos. Para incluir a auditoria WCAG, instale `axe-core` e aponte `AXE_PATH` para `axe.min.js`. As capturas (375 e 1440 px, claro e escuro) e o relatório JSON vão para `../capturas` (ou para `SHOTS`).
 
 ## Publicação
 
@@ -74,7 +93,7 @@ O arquivo `.nojekyll` faz o GitHub servir os arquivos como estão, sem processá
 
 1. No painel da Cloudflare, abra Workers & Pages, Create, Pages.
 2. Escolha Upload assets (ou conecte o repositório do GitHub).
-3. Envie o arquivo `index.html` (ou deixe o build vazio e o diretório de saída como `/` se conectar o repositório).
+3. Envie `index.html`, `creditos.html` e as pastas `fonts/` e `img/` (ou deixe o build vazio e o diretório de saída como `/` se conectar o repositório).
 4. O site fica em `https://NOME-DO-PROJETO.pages.dev`.
 
 O GitHub Pages registra o IP de quem acessa em logs de servidor, como qualquer hospedagem; a página em si não coleta nada.

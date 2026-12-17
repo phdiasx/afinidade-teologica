@@ -5,18 +5,25 @@ const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS || path.resolve(ROOT, '..', 'capturas');
 const AXE = process.env.AXE_PATH;
+const BASELINE_COMMIT = '66e3920'; // versão 1 publicada: o cálculo não pode mudar em relação a ela
 fs.mkdirSync(SHOTS, { recursive: true });
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
+let baselineHtml = null;
+try { baselineHtml = execFileSync('git', ['-C', ROOT, 'show', `${BASELINE_COMMIT}:index.html`], { encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { /* sem git */ }
 
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p === '/__baseline.html' && baselineHtml) { res.writeHead(200, { 'content-type': TYPES['.html'] }); res.end(baselineHtml); return; }
   if (p === '/') p = '/index.html';
   const f = path.join(ROOT, p);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' });
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
 
@@ -29,16 +36,16 @@ function check(name, ok, detail) {
 }
 
 let BASE;
-async function open(browser, opts = {}) {
+async function open(browser, opts = {}, url = '/index.html') {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, acceptDownloads: true, ...opts });
   const page = await ctx.newPage();
-  const errors = [], warnings = [], external = [];
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'warning') warnings.push(m.text()); });
+  const errors = [], external = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('request', (r) => { const u = r.url(); if (!u.startsWith(BASE) && !u.startsWith('data:') && !u.startsWith('blob:')) external.push(u); });
-  await page.goto(BASE + '/index.html');
-  await page.waitForFunction(() => !!window.Afinidade);
-  return { ctx, page, errors, warnings, external };
+  await page.goto(BASE + url);
+  if (url.endsWith('.html') && !url.includes('creditos')) await page.waitForFunction(() => !!window.Afinidade);
+  return { ctx, page, errors, external };
 }
 
 async function overflow(page) {
@@ -47,6 +54,7 @@ async function overflow(page) {
     return { scrollWidth: Math.max(de.scrollWidth, document.body.scrollWidth), width: window.innerWidth };
   });
 }
+const words = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 
 // Respondente sintético: cada item recebe a opção da escala mais próxima do alvo.
 function syntheticRounded(cfg, vec) {
@@ -58,8 +66,7 @@ function syntheticRounded(cfg, vec) {
   });
   return ans;
 }
-// Respondente sintético "preciso": distribui as respostas para que a média do eixo
-// fique o mais perto possível do vetor (resolução de 6,25 pontos).
+// Respondente sintético "preciso": a média do eixo fica o mais perto possível do vetor (passo de 6,25).
 function syntheticPrecise(cfg, vec) {
   const ans = {};
   cfg.dimensions.forEach((dim, d) => {
@@ -67,7 +74,7 @@ function syntheticPrecise(cfg, vec) {
     const K = Math.round(vec[d] / 6.25);
     const base = Math.floor(K / 4); let rem = K - base * 4;
     qs.forEach((q) => {
-      let k = base + (rem > 0 ? 1 : 0); if (rem > 0) rem--;
+      const k = base + (rem > 0 ? 1 : 0); if (rem > 0) rem--;
       const item = k * 25;
       ans[q.id] = q.direction === 1 ? item : 100 - item;
     });
@@ -85,7 +92,7 @@ async function playThroughUI(page, answers, mode) {
     const v = answers[qid];
     const useKeyboard = mode === 'keyboard' || (mode === 'mixed' && i % 2 === 0);
     if (useKeyboard) await page.keyboard.press(v === null ? '0' : String(v / 25 + 1));
-    else await page.click(v === null ? '#q-unsure .opt' : `#q-options .opt[data-value="${v}"]`);
+    else await page.click(v === null ? '#q-unsure' : `#q-options .dot[data-value="${v}"]`);
     await page.waitForFunction((prev) => {
       const s = window.Afinidade._state();
       return s.screen !== 'quiz' || (document.getElementById('q-text').dataset.qid !== prev && !s.busy);
@@ -95,8 +102,73 @@ async function playThroughUI(page, answers, mode) {
   return widths;
 }
 
-async function openAllDetails(page) {
-  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+async function settle(page) {
+  await page.waitForTimeout(120);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  await page.evaluate(() => document.fonts.ready);
+}
+
+// Auditoria visual dentro da página: contraste de todo texto visível, tamanho e peso do
+// texto do corpo, rótulos de gráficos, e ausência de opacity, filtro ou sombra em texto.
+async function audit(page) {
+  return page.evaluate(() => {
+    function parse(c) { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+    function lum(c) { return c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); }
+    function ratio(a, b) { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+    function bgOf(el) {
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const c = parse(getComputedStyle(n).backgroundColor);
+        if (c && c[3] > 0) return c;
+      }
+      return parse(getComputedStyle(document.body).backgroundColor);
+    }
+    function visible(el) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return false;
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return false; }
+      return r.bottom > -50 && r.right > 0;
+    }
+    const out = { minContrast: Infinity, worst: null, minFont: Infinity, smallest: null, minWeight: Infinity, effects: [], svgMin: Infinity, svgSmallest: null, canvases: document.querySelectorAll('canvas').length, texts: 0 };
+    const all = document.querySelectorAll('body *');
+    all.forEach((el) => {
+      const cs = getComputedStyle(el);
+      if (!visible(el)) return;
+      if (Number(cs.opacity) < 1) out.effects.push(`${el.tagName}#${el.id || ''}.${el.className.baseVal ?? el.className} opacity ${cs.opacity}`);
+      if (cs.filter !== 'none') out.effects.push(`${el.tagName} filter ${cs.filter}`);
+      if (cs.backdropFilter && cs.backdropFilter !== 'none') out.effects.push(`${el.tagName} backdrop-filter`);
+      if (cs.textShadow !== 'none') out.effects.push(`${el.tagName} text-shadow`);
+      const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!hasText) return;
+      out.texts++;
+      const label = (el.id ? '#' + el.id : el.tagName.toLowerCase()) + ' “' + el.textContent.trim().slice(0, 30) + '”';
+      if (el.closest('svg')) {
+        const svg = el.closest('svg');
+        const vb = svg.viewBox && svg.viewBox.baseVal;
+        const scale = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1;
+        const px = parseFloat(cs.fontSize) * scale;
+        if (px < out.svgMin) { out.svgMin = px; out.svgSmallest = label; }
+        const fill = parse(cs.fill);
+        const bg = svg.id === 'quad' ? parse(getComputedStyle(document.documentElement).getPropertyValue('--surface').trim().replace(/^#(..)(..)(..)$/, (m, r, g, b) => `rgb(${parseInt(r, 16)}, ${parseInt(g, 16)}, ${parseInt(b, 16)})`)) : bgOf(svg);
+        if (fill && bg) { const r = ratio(fill, bg); if (r < out.minContrast) { out.minContrast = r; out.worst = label + ' ' + r.toFixed(2); } }
+        return;
+      }
+      const fs = parseFloat(cs.fontSize), fw = Number(cs.fontWeight);
+      if (fs < out.minFont) { out.minFont = fs; out.smallest = label; }
+      if (fw < out.minWeight) out.minWeight = fw;
+      const r = ratio(parse(cs.color), bgOf(el));
+      if (r < out.minContrast) { out.minContrast = r; out.worst = label + ' ' + r.toFixed(2); }
+    });
+    return out;
+  });
+}
+
+function webpSize(buf) {
+  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') return null;
+  const kind = buf.toString('ascii', 12, 16);
+  if (kind === 'VP8X') return [1 + buf.readUIntLE(24, 3), 1 + buf.readUIntLE(27, 3)];
+  if (kind === 'VP8 ') return [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+  if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return [1 + (b & 0x3fff), 1 + ((b >> 14) & 0x3fff)]; }
+  return null;
 }
 
 (async () => {
@@ -104,7 +176,7 @@ async function openAllDetails(page) {
   BASE = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
 
-  // ---------------------------------------------------------------- 1. Núcleo de cálculo
+  // ---------------------------------------------------------------- 1. Conteúdo e núcleo de cálculo
   const { ctx: c0, page: p0, errors: e0 } = await open(browser);
   const cfg = await p0.evaluate(() => JSON.parse(JSON.stringify(window.Afinidade.config)));
   check('Configuração separada: 20 perguntas, 4 por eixo, 2 diretas e 2 invertidas',
@@ -112,22 +184,44 @@ async function openAllDetails(page) {
       const qs = cfg.questions.filter((q) => q.dim === d.id);
       return qs.length === 4 && qs.filter((q) => q.direction === 1).length === 2;
     }));
+  const longQ = cfg.questions.filter((q) => words(q.text) > 15);
+  check(`Perguntas com no máximo 15 palavras (maior: ${Math.max(...cfg.questions.map((q) => words(q.text)))})`, longQ.length === 0, longQ.map((q) => q.id).join(', '));
+  const tbTexts = cfg.tiebreakers.flatMap((t) => t.pair.map((id) => t[id]));
+  check(`Desempates com no máximo 15 palavras (maior: ${Math.max(...tbTexts.map(words))})`, tbTexts.every((s) => words(s) <= 15));
+  const notes = cfg.theologians.flatMap((t) => Object.values(t.notes));
+  const multi = notes.filter((n) => (n.match(/[.!?](\s|$)/g) || []).length !== 1);
+  check(`Semelhança e divergência: uma frase curta cada (${notes.length} frases, maior com ${Math.max(...notes.map(words))} palavras)`,
+    multi.length === 0 && notes.every((n) => words(n) <= 14), multi.slice(0, 3).join(' | '));
   check(`Teólogos com vetor próprio: ${cfg.theologians.length} (mínimo 16)`, cfg.theologians.length >= 16 &&
     ['aquino', 'ratzinger', 'palamas', 'lutero', 'calvino', 'spurgeon', 'wesley', 'arminio', 'fee', 'schleiermacher', 'tillich', 'barth']
       .every((id) => cfg.theologians.some((t) => t.id === id)));
-  const dupVec = cfg.theologians.filter((t) => cfg.traditions.some((tr) => tr.vector.join() === t.vector.join())).map((t) => t.id);
-  check('Nenhum teólogo herda o vetor exato de uma tradição', dupVec.length === 0, dupVec.join(', '));
   check(`Desempates: ${cfg.tiebreakers.length} pares (esperado 28, todos distintos)`,
     cfg.tiebreakers.length === 28 && new Set(cfg.tiebreakers.map((t) => t.pair.slice().sort().join())).size === 28);
 
-  // Separação entre os vetores de referência
-  const dist = (a, b) => Math.sqrt(a.reduce((s, x, i) => s + (x - b[i]) ** 2, 0));
-  let minPair = null;
-  for (let i = 0; i < cfg.traditions.length; i++) for (let j = i + 1; j < cfg.traditions.length; j++) {
-    const d = dist(cfg.traditions[i].vector, cfg.traditions[j].vector);
-    if (!minPair || d < minPair.d) minPair = { d, a: cfg.traditions[i].name, b: cfg.traditions[j].name };
-  }
-  console.log(`        par de tradições mais próximo: ${minPair.a} x ${minPair.b}, distância ${minPair.d.toFixed(1)} (afinidade mútua ${(100 - minPair.d / 2.236).toFixed(1)}%)`);
+  // Regressão: mesmo cálculo da versão publicada, com os mesmos vetores e configurações.
+  if (baselineHtml) {
+    const { ctx: cb, page: pb } = await open(browser, {}, '/__baseline.html');
+    const oldCfg = await pb.evaluate(() => JSON.parse(JSON.stringify(window.Afinidade.config)));
+    const sameData =
+      JSON.stringify(oldCfg.settings) === JSON.stringify(cfg.settings) &&
+      JSON.stringify(oldCfg.traditions.map((t) => [t.id, t.vector, t.original])) === JSON.stringify(cfg.traditions.map((t) => [t.id, t.vector, t.original])) &&
+      JSON.stringify(oldCfg.theologians.map((t) => [t.id, t.vector])) === JSON.stringify(cfg.theologians.map((t) => [t.id, t.vector])) &&
+      JSON.stringify(oldCfg.questions.map((q) => [q.id, q.dim, q.direction])) === JSON.stringify(cfg.questions.map((q) => [q.id, q.dim, q.direction])) &&
+      JSON.stringify(oldCfg.tiebreakers.map((t) => t.pair)) === JSON.stringify(cfg.tiebreakers.map((t) => t.pair)) &&
+      JSON.stringify(oldCfg.scale.map((s) => s.value)) === JSON.stringify(cfg.scale.map((s) => s.value));
+    check(`Vetores, perguntas (id, eixo, sentido), pares de desempate e limites idênticos aos da versão ${BASELINE_COMMIT}`, sameData);
+    const samples = []; let seed = 99;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    for (let n = 0; n < 3000; n++) {
+      const a = {}; cfg.questions.forEach((q) => { const r = rnd(); a[q.id] = r < 0.12 ? null : [0, 25, 50, 75, 100][Math.floor(rnd() * 5)]; }); samples.push(a);
+    }
+    cfg.traditions.forEach((t) => samples.push(syntheticRounded(cfg, t.vector), syntheticPrecise(cfg, t.vector)));
+    const run = (pg) => pg.evaluate((S) => S.map((a) => { const r = window.Afinidade.Score.evaluate(a); const w = r.ranking ? window.Afinidade.config.traditions.find((t) => t.id === r.ranking[0].id) : null; return JSON.stringify([r, w ? window.Afinidade.Score.influence(a, w.vector) : null]); }), samples);
+    const [o, nw] = [await run(pb), await run(p0)];
+    const diff = o.filter((x, i) => x !== nw[i]).length;
+    check(`Cálculo idêntico ao da versão ${BASELINE_COMMIT} em ${samples.length} respondentes (afinidades, ranking, empate, teólogos, pesos)`, diff === 0, `${diff} divergências`);
+    await cb.close();
+  } else check('Regressão do cálculo: versão de referência disponível no git', false);
 
   const synth = [];
   for (const t of cfg.traditions) {
@@ -141,47 +235,15 @@ async function openAllDetails(page) {
     }
   }
 
-  // Perfis indefinidos
   const ids = cfg.questions.map((q) => q.id);
   const fill = (v) => Object.fromEntries(ids.map((id) => [id, v]));
   const mixed = Object.fromEntries(ids.map((id, i) => [id, i % 2 ? null : 50]));
-  const oneOpinion = { ...fill(50), A1: 100, G1: 0 };
   for (const [name, ans] of [['tudo neutro', fill(50)], ['tudo “não sei”', fill(null)], ['metade neutro, metade “não sei”', mixed],
-    ['neutro com 2 opiniões isoladas', oneOpinion], ['concordo totalmente com tudo (aquiescência)', fill(100)]]) {
+    ['neutro com 2 opiniões isoladas', { ...fill(50), A1: 100, G1: 0 }], ['concordo totalmente com tudo (aquiescência)', fill(100)]]) {
     const r = await p0.evaluate((a) => window.Afinidade.Score.evaluate(a), ans);
     check(`Perfil indefinido: ${name}`, r.status.defined === false && !r.ranking, `motivo=${r.status.reason}, sinal=${r.status.signal.toFixed(1)}`);
   }
 
-  // Robustez com ruído (informativo): 35% das respostas deslocadas um passo
-  const robustness = await p0.evaluate((payload) => {
-    const { cfg, N } = payload;
-    let seed = 42; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-    const out = {};
-    cfg.traditions.forEach((t) => {
-      let top1 = 0, top2 = 0, ties = 0;
-      for (let n = 0; n < N; n++) {
-        const ans = {};
-        cfg.questions.forEach((q) => {
-          const d = cfg.dimensions.findIndex((x) => x.id === q.dim);
-          const target = q.direction === 1 ? t.vector[d] : 100 - t.vector[d];
-          let v = Math.round(target / 25) * 25;
-          if (rnd() < 0.35) v += rnd() < 0.5 ? -25 : 25;
-          ans[q.id] = Math.min(100, Math.max(0, v));
-        });
-        const r = window.Afinidade.Score.evaluate(ans);
-        if (!r.ranking) continue;
-        if (r.ranking[0].id === t.id) top1++;
-        if (r.ranking[0].id === t.id || r.ranking[1].id === t.id) top2++;
-        if (r.tie) ties++;
-      }
-      out[t.name] = { top1: top1 / N, top2: top2 / N, ties: ties / N };
-    });
-    return out;
-  }, { cfg, N: 1000 });
-  console.log('        robustez com ruído (35% das respostas deslocadas um passo, 1000 respondentes por tradição):');
-  Object.entries(robustness).forEach(([k, v]) => console.log(`          ${k.padEnd(12)} 1º lugar ${(v.top1 * 100).toFixed(0)}%  ·  entre os 2 primeiros ${(v.top2 * 100).toFixed(0)}%  ·  empates ${(v.ties * 100).toFixed(0)}%`));
-
-  // Um respondente que empata, para testar o desempate na interface
   const tieCase = await p0.evaluate((cfg) => {
     let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
     for (let n = 0; n < 20000; n++) {
@@ -195,7 +257,37 @@ async function openAllDetails(page) {
   await c0.close();
   check('Console sem erros no núcleo', e0.length === 0, e0.join(' | '));
 
-  // ---------------------------------------------------------------- 2. Interface a 375 px, uma tradição por vez
+  // ---------------------------------------------------------------- 2. Retratos e créditos
+  const credits = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'credits.json'), 'utf8'));
+  const okPortraits = credits.portraits.filter((p) => p.status === 'ok');
+  const badSize = [], badLic = [];
+  okPortraits.forEach((p) => {
+    const f = path.join(ROOT, p.file);
+    const sz = fs.existsSync(f) ? webpSize(fs.readFileSync(f)) : null;
+    if (!sz || sz[0] !== 800 || sz[1] !== 800) badSize.push(`${p.id}:${sz}`);
+    if (!/^(public domain|pd|cc0|cc by(-sa)? \d)/i.test(p.license) || !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(p.source_url) || !p.author) badLic.push(p.id);
+  });
+  check(`Retratos: ${okPortraits.length} em WebP 800×800 em /img`, badSize.length === 0, badSize.join(', '));
+  check('Cada retrato tem autor, licença de domínio público ou Creative Commons e página do Commons', badLic.length === 0, badLic.join(', '));
+  const imgDir = path.join(ROOT, 'img');
+  const stray = (fs.existsSync(imgDir) ? fs.readdirSync(imgDir) : []).filter((f) => !f.startsWith('.') && !okPortraits.some((p) => p.file === 'img/' + f));
+  check('Nenhuma imagem em /img sem crédito', stray.length === 0, stray.join(', '));
+  check(`Todos os ${cfg.theologians.length} teólogos têm retrato ou iniciais registrados nos créditos`,
+    cfg.theologians.every((t) => credits.portraits.some((p) => p.id === t.id)) && Object.keys(cfg.photos).length === okPortraits.length);
+  {
+    const { ctx, page, errors, external } = await open(browser, {}, '/creditos.html');
+    const txt = await page.textContent('body');
+    const missing = cfg.theologians.filter((t) => !txt.includes(t.name)).map((t) => t.id);
+    const links = await page.$$eval('a[href^="https://commons.wikimedia.org/wiki/File:"]', (a) => a.length);
+    const broken = await page.$$eval('img', (imgs) => imgs.filter((i) => !i.complete || !i.naturalWidth).length);
+    check(`Página “Créditos” lista os ${cfg.theologians.length} teólogos, com ${links} links para o Commons e a licença da fonte`,
+      missing.length === 0 && links === okPortraits.length && txt.includes('SIL Open Font License') && broken === 0, missing.join(', '));
+    const w = await overflow(page);
+    check('Créditos sem rolagem horizontal em 375 px e sem erros', w.scrollWidth <= w.width && errors.length === 0 && external.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- 3. Interface a 375 px, uma tradição por vez
   let maxScroll = 0; const allErrors = []; const allExternal = [];
   for (const t of cfg.traditions) {
     const mode = ['keyboard', 'mouse', 'mixed'][cfg.traditions.indexOf(t) % 3];
@@ -206,113 +298,159 @@ async function openAllDetails(page) {
     if (await page.isVisible('#screen-tie')) {
       tieSeen = true;
       widths.push(await overflow(page));
-      await page.click(`#tie-options .opt[data-tie="${t.id}"]`);
+      await page.click(`#tie-options .choice[data-tie="${t.id}"]`);
     }
     await page.waitForSelector('#screen-result:not([hidden])');
-    await openAllDetails(page);
+    await settle(page);
+    // Primeira tela: retrato, teólogo, tradição e percentual visíveis sem rolar.
+    const fold = await page.evaluate(() => ['hero-avatar', 'result-title', 'result-pct', 'result-theo']
+      .map((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.height > 0 && r.bottom <= window.innerHeight; }));
+    const closed = await page.evaluate(() => !document.getElementById('more').open && ['rank', 'quad', 'decisive'].every((id) => document.getElementById('more').contains(document.getElementById(id))));
+    const top3 = await page.$$eval('#top3 li', (els) => els.length);
+    const theoId = await page.evaluate(() => window.Afinidade._state().view.theo);
+    const avatar = await page.evaluate(() => { const i = document.querySelector('#hero-avatar img'); return i ? { src: i.getAttribute('src'), ok: i.complete && i.naturalWidth === 800 } : { initials: document.getElementById('hero-avatar').textContent }; });
+    const avatarOk = cfg.photos[theoId] ? avatar.src === cfg.photos[theoId] && avatar.ok : !!avatar.initials;
+    await page.click('#more summary');
     const resW = await overflow(page);
     const title = (await page.textContent('#result-title')).trim();
-    const theo = (await page.textContent('.theo__name')).trim();
-    const infl = await page.$$eval('#infl li', (els) => els.length);
+    const theo = (await page.textContent('#result-theo strong')).trim();
+    const infl = await page.$$eval('#decisive li', (els) => els.length);
     widths.push(introW, resW);
     const worst = Math.max(...widths.map((w) => w.scrollWidth - w.width));
     maxScroll = Math.max(maxScroll, worst);
-    check(`Interface (${mode}) ${t.name}: resultado “${title}”`, title === t.name,
-      `teólogo: ${theo.replace(/\s+/g, ' ')}; ${infl} respostas de maior peso${tieSeen ? '; passou pelo desempate' : ''}; excesso horizontal máx. ${worst}px`);
+    check(`Interface (${mode}) ${t.name}: resultado “${title}”`, title === t.name && fold.every(Boolean) && closed && top3 === 3 && infl === 3 && avatarOk,
+      `teólogo: ${theo} (${cfg.photos[theoId] ? 'retrato' : 'iniciais'}); 1ª tela completa: ${fold.every(Boolean)}; detalhes fechados: ${closed}${tieSeen ? '; passou pelo desempate' : ''}; excesso horizontal ${worst}px`);
     allErrors.push(...errors); allExternal.push(...external);
     await ctx.close();
   }
   check('Sem rolagem horizontal em 375 px (abertura, 20 perguntas, desempate e resultado com detalhes abertos)', maxScroll <= 0, `excesso máximo ${maxScroll}px`);
 
-  // ---------------------------------------------------------------- 3. Indefinido pela interface
-  for (const [name, key] of [['tudo neutro', '3'], ['tudo “não sei”', '0']]) {
+  // ---------------------------------------------------------------- 4. Indefinido pela interface
+  for (const [name, v] of [['tudo neutro', 50], ['tudo “não sei”', null]]) {
     const { ctx, page, errors, external } = await open(browser);
-    const v = key === '3' ? 50 : null;
     await playThroughUI(page, fill(v), 'keyboard');
     await page.waitForSelector('#screen-result:not([hidden])');
     const title = (await page.textContent('#result-title')).trim();
-    const hiddenBody = await page.isHidden('#result-body');
+    const hiddenBody = await page.isHidden('#result-body') && await page.isHidden('#more');
     const w = await overflow(page);
     check(`Interface: ${name} → “${title}”`, title === 'Perfil indefinido' && hiddenBody && w.scrollWidth <= w.width);
     allErrors.push(...errors); allExternal.push(...external);
     await ctx.close();
   }
 
-  // ---------------------------------------------------------------- 4. Desempate pela interface
+  // ---------------------------------------------------------------- 5. Desempate pela interface
   if (tieCase) {
     for (const choice of ['b', 'none']) {
       const { ctx, page, errors, external } = await open(browser);
       await playThroughUI(page, tieCase.ans, 'keyboard');
       const onTie = await page.isVisible('#screen-tie');
-      const optTexts = await page.$$eval('#tie-options .opt', (els) => els.map((e) => e.dataset.tie));
+      const opts = await page.$$eval('#tie-options .choice', (els) => els.map((e) => e.dataset.tie));
       const expectedPair = [tieCase.tie.a, tieCase.tie.b].sort().join();
       const w = await overflow(page);
       if (choice === 'b') {
-        await page.waitForTimeout(450);
+        await settle(page);
         await page.screenshot({ path: path.join(SHOTS, 'desempate-375.png') });
-        await page.click(`#tie-options .opt[data-tie="${tieCase.tie.b}"]`);
+        await page.click(`#tie-options .choice[data-tie="${tieCase.tie.b}"]`);
       } else await page.keyboard.press('0');
       await page.waitForSelector('#screen-result:not([hidden])');
       const title = (await page.textContent('#result-title')).trim();
       const nameA = cfg.traditions.find((x) => x.id === tieCase.tie.a).name;
       const nameB = cfg.traditions.find((x) => x.id === tieCase.tie.b).name;
       const expected = choice === 'b' ? nameB : `${nameA} e ${nameB}`;
-      const tb = cfg.tiebreakers.find((x) => x.pair.slice().sort().join() === expectedPair);
       check(`Desempate ${nameA} x ${nameB} (diferença ${tieCase.gap.toFixed(1)} p.p.), escolha ${choice === 'b' ? 'da 2ª colocada' : '“nenhuma”'} → “${title}”`,
-        onTie && optTexts.filter((x) => x !== 'none').sort().join() === expectedPair && !!tb && title === expected && w.scrollWidth <= w.width);
+        onTie && opts.sort().join() === expectedPair && title === expected && w.scrollWidth <= w.width);
       allErrors.push(...errors); allExternal.push(...external);
       await ctx.close();
     }
   } else check('Encontrar um caso de empate para testar', false);
 
-  // ---------------------------------------------------------------- 5. Download da imagem
-  {
+  // ---------------------------------------------------------------- 6. Download da imagem em 3x
+  for (const tid of ['wes', 'ort']) {
     const { ctx, page, errors, external } = await open(browser);
-    await playThroughUI(page, syntheticRounded(cfg, cfg.traditions.find((t) => t.id === 'wes').vector), 'keyboard');
+    await playThroughUI(page, syntheticRounded(cfg, cfg.traditions.find((t) => t.id === tid).vector), 'keyboard');
+    if (await page.isVisible('#screen-tie')) await page.keyboard.press('1');
     await page.waitForSelector('#screen-result:not([hidden])');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-download')]);
-    const file = path.join(SHOTS, 'resultado-imagem.png');
+    const file = path.join(SHOTS, `resultado-imagem-${tid}.png`);
     await dl.saveAs(file);
     const buf = fs.readFileSync(file);
     const isPng = buf.slice(1, 4).toString() === 'PNG';
     const w = buf.readUInt32BE(16), hgt = buf.readUInt32BE(20);
-    check('Botão baixa o resultado como imagem PNG', isPng && w === 1080 && hgt === 1350, `${dl.suggestedFilename()}, ${w}x${hgt}, ${(buf.length / 1024).toFixed(0)} KiB`);
+    check(`Imagem para baixar: PNG exportado em 3x (360×640 → 1080×1920), ${cfg.traditions.find((t) => t.id === tid).name}`, isPng && w === 1080 && hgt === 1920, `${dl.suggestedFilename()}, ${w}x${hgt}, ${(buf.length / 1024).toFixed(0)} KiB`);
     allErrors.push(...errors); allExternal.push(...external);
     await ctx.close();
   }
 
-  // ---------------------------------------------------------------- 6. Tema escuro, movimento reduzido, alternância de tema
+  // ---------------------------------------------------------------- 7. Nitidez: contraste, tamanho, peso, efeitos, SVG
+  for (const scheme of ['light', 'dark']) {
+    const { ctx, page, errors, external } = await open(browser, { colorScheme: scheme });
+    const results = [];
+    await settle(page); results.push(['abertura', await audit(page)]);
+    await page.click('#btn-start'); await page.keyboard.press('4');
+    await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.idx === 1 && !s.busy; });
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.idx === 0 && !s.busy; });
+    await settle(page); results.push(['pergunta', await audit(page)]);
+    await page.click('#btn-back');
+    await playThroughUI(page, syntheticRounded(cfg, cfg.traditions.find((t) => t.id === 'lut').vector), 'keyboard');
+    if (await page.isVisible('#screen-tie')) await page.keyboard.press('1');
+    await page.waitForSelector('#screen-result:not([hidden])');
+    await page.click('#more summary'); await settle(page);
+    results.push(['resultado com detalhes', await audit(page)]);
+    const svgCharts = await page.evaluate(() => ['radar', 'quad'].every((id) => { const e = document.getElementById(id); return e instanceof SVGSVGElement && e.querySelectorAll('polygon, circle').length > 5; }));
+    const label = scheme === 'light' ? 'claro' : 'escuro';
+    const minC = Math.min(...results.map((r) => r[1].minContrast));
+    const worstC = results.find((r) => r[1].minContrast === minC);
+    check(`Contraste mínimo 7:1 em todo texto visível, tema ${label}`, minC >= 7, `menor ${minC.toFixed(2)}:1 em ${worstC[0]}: ${worstC[1].worst}`);
+    const minF = Math.min(...results.map((r) => r[1].minFont)), minW = Math.min(...results.map((r) => r[1].minWeight));
+    const worstF = results.find((r) => r[1].minFont === minF);
+    check(`Corpo com 18 px ou mais e peso 400 ou mais, tema ${label}`, minF >= 18 && minW >= 400, `menor ${minF}px (${worstF[1].smallest}), peso mínimo ${minW}`);
+    const svgMin = Math.min(...results.map((r) => r[1].svgMin));
+    check(`Rótulos dos gráficos com 16 px ou mais na tela de 375 px, tema ${label}`, svgMin >= 16, `menor ${svgMin.toFixed(1)}px (${results.find((r) => r[1].svgMin === svgMin)[1].svgSmallest})`);
+    const eff = results.flatMap((r) => r[1].effects);
+    check(`Sem opacity, blur, filtro ou sombra em elementos visíveis, tema ${label}`, eff.length === 0, eff.slice(0, 4).join(' | '));
+    check(`Gráficos em SVG, nenhum canvas na página, tema ${label}`, svgCharts && results.every((r) => r[1].canvases === 0));
+    allErrors.push(...errors); allExternal.push(...external);
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- 8. Tema escuro, movimento reduzido, alternância
   {
     const { ctx, page, errors, external } = await open(browser, { colorScheme: 'dark', reducedMotion: 'reduce' });
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await page.click('#btn-start');
-    const trans = await page.evaluate(() => getComputedStyle(document.querySelector('.statement')).transitionDuration);
-    check('Tema escuro segue o sistema', bg === 'rgb(28, 25, 21)', bg);
-    check('prefers-reduced-motion desliga transições e animações', trans === '0s', `transition-duration=${trans}`);
+    const anim = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('.statement')); return cs.animationName + ' ' + getComputedStyle(document.querySelector('.progress > span')).transitionDuration; });
+    check('Tema escuro segue o sistema', bg === 'rgb(12, 12, 14)', bg);
+    check('prefers-reduced-motion desliga transições e animações', anim === 'none 0s', anim);
     await page.click('#btn-back');
     await page.click('#theme-toggle');
     const bg2 = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    check('Botão de tema alterna para claro mesmo com o sistema escuro', bg2 === 'rgb(246, 240, 228)', bg2);
+    check('Botão de tema alterna para claro (#FFF) mesmo com o sistema escuro', bg2 === 'rgb(255, 255, 255)', bg2);
     allErrors.push(...errors); allExternal.push(...external);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(browser);
+    const intro = await page.evaluate(() => { const s = document.getElementById('screen-intro'); return [s.querySelectorAll('h1').length, s.querySelectorAll('p').length, s.querySelectorAll('button').length]; });
+    check('Início com um título, uma frase e um botão', intro.join() === '1,1,1', intro.join());
+    const fam = await page.evaluate(() => getComputedStyle(document.body).fontFamily + ' / ' + (document.fonts.check('18px Geist') ? 'carregada' : 'ausente'));
+    check('Fonte Geist servida do próprio site', /Geist/.test(fam) && fam.endsWith('carregada'), fam);
     await ctx.close();
   }
 
   check('Sem erro no console em nenhuma execução (inclui violações de CSP)', allErrors.length === 0, allErrors.slice(0, 5).join(' | '));
   check('Nenhuma requisição a servidores externos', allExternal.length === 0, allExternal.slice(0, 5).join(' | '));
 
-  // ---------------------------------------------------------------- 7. Capturas para revisão visual
-  {
-    const shots = [
-      { name: 'claro', opts: { colorScheme: 'light' } },
-      { name: 'escuro', opts: { colorScheme: 'dark' } }
-    ];
-    for (const sdef of shots) {
-      const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, ...sdef.opts });
+  // ---------------------------------------------------------------- 9. Capturas em 375 e 1440 px
+  for (const [w, hgt] of [[375, 812], [1440, 900]]) {
+    for (const scheme of ['light', 'dark']) {
+      const name = scheme === 'light' ? 'claro' : 'escuro';
+      const ctx = await browser.newContext({ viewport: { width: w, height: hgt }, deviceScaleFactor: 2, colorScheme: scheme });
       const page = await ctx.newPage();
       await page.goto(BASE + '/index.html');
       await page.waitForFunction(() => !!window.Afinidade);
-      await page.waitForTimeout(450);
-      await page.screenshot({ path: path.join(SHOTS, `abertura-375-${sdef.name}.png`) });
+      await settle(page);
+      await page.screenshot({ path: path.join(SHOTS, `inicio-${w}-${name}.png`) });
       await page.click('#btn-start');
       await page.waitForFunction(() => !window.Afinidade._state().busy);
       await page.keyboard.press('4');
@@ -320,67 +458,65 @@ async function openAllDetails(page) {
       await page.keyboard.press('ArrowLeft');
       await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.idx === 0 && !s.busy; });
       await page.mouse.move(0, 0);
-      await page.waitForTimeout(350);
-      await page.screenshot({ path: path.join(SHOTS, `pergunta-375-${sdef.name}.png`) });
+      await settle(page);
+      await page.screenshot({ path: path.join(SHOTS, `pergunta-${w}-${name}.png`) });
       await page.click('#btn-back');
-      await playThroughUI(page, syntheticPrecise(cfg, [40, 70, 55, 45, 30]), 'keyboard');
+      await playThroughUI(page, syntheticPrecise(cfg, cfg.traditions.find((t) => t.id === 'lut').vector), 'keyboard');
       if (await page.isVisible('#screen-tie')) await page.keyboard.press('1');
       await page.waitForSelector('#screen-result:not([hidden])');
-      await page.waitForTimeout(450);
-      await page.screenshot({ path: path.join(SHOTS, `resultado-375-${sdef.name}.png`), fullPage: true });
+      await page.evaluate(() => document.querySelectorAll('#screen-result img').forEach((i) => { i.loading = 'eager'; }));
+      await page.waitForFunction(() => [...document.querySelectorAll('#screen-result img')].every((i) => i.complete));
+      await settle(page);
+      await page.screenshot({ path: path.join(SHOTS, `resultado-${w}-${name}.png`) });
+      if (scheme === 'light') {
+        await page.screenshot({ path: path.join(SHOTS, `resultado-${w}-${name}-pagina.png`), fullPage: true });
+        await page.click('#more summary'); await settle(page);
+        await page.screenshot({ path: path.join(SHOTS, `resultado-${w}-${name}-detalhes.png`), fullPage: true });
+      }
       await ctx.close();
     }
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-    const page = await ctx.newPage();
-    await page.goto(BASE + '/index.html');
-    await page.waitForFunction(() => !!window.Afinidade);
-    await playThroughUI(page, syntheticPrecise(cfg, cfg.traditions.find((t) => t.id === 'cat').vector), 'keyboard');
-    await page.waitForSelector('#screen-result:not([hidden])');
-    await page.waitForTimeout(450);
-    await page.screenshot({ path: path.join(SHOTS, 'resultado-1280-claro.png'), fullPage: true });
-    await ctx.close();
   }
 
-  // ---------------------------------------------------------------- 8. Auditoria WCAG com axe-core (opcional)
+  // ---------------------------------------------------------------- 10. Auditoria WCAG com axe-core (opcional)
   if (AXE) {
     const axeSrc = fs.readFileSync(AXE, 'utf8');
     for (const scheme of ['light', 'dark']) {
       const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, colorScheme: scheme, bypassCSP: true });
       const page = await ctx.newPage();
-      await page.goto(BASE + '/index.html');
-      await page.waitForFunction(() => !!window.Afinidade);
-      const run = async (label) => {
-        await page.waitForTimeout(150);
-        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-        await page.waitForFunction(() => !window.Afinidade._state().busy && getComputedStyle(document.getElementById('q-text')).opacity === '1');
+      const runAxe = async (label) => {
+        await settle(page);
         await page.evaluate(axeSrc);
         const r = await page.evaluate(async () => {
-          const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+          const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag2aaa'] } });
           return res.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`);
         });
-        check(`WCAG 2.1 AA (axe-core), tema ${scheme === 'light' ? 'claro' : 'escuro'}, ${label}`, r.length === 0, r.join(' | '));
+        check(`WCAG 2.1 AA e contraste AAA (axe-core), tema ${scheme === 'light' ? 'claro' : 'escuro'}, ${label}`, r.length === 0, r.join(' | '));
       };
-      await run('abertura');
+      await page.goto(BASE + '/index.html');
+      await page.waitForFunction(() => !!window.Afinidade);
+      await runAxe('abertura');
       await page.click('#btn-start');
       await page.waitForFunction(() => !window.Afinidade._state().busy);
       await page.keyboard.press('2');
       await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.idx === 1 && !s.busy; });
-      await run('pergunta com opção marcada');
       await page.keyboard.press('ArrowLeft');
       await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.idx === 0 && !s.busy; });
+      await runAxe('pergunta com opção marcada');
       await page.click('#btn-back');
       await playThroughUI(page, syntheticRounded(cfg, cfg.traditions.find((t) => t.id === 'lut').vector), 'keyboard');
       if (await page.isVisible('#screen-tie')) await page.keyboard.press('1');
       await page.waitForSelector('#screen-result:not([hidden])');
-      await openAllDetails(page);
-      await run('resultado com detalhes abertos');
+      await page.click('#more summary');
+      await runAxe('resultado com detalhes abertos');
+      await page.goto(BASE + '/creditos.html');
+      await runAxe('créditos');
       await ctx.close();
     }
   }
 
   await browser.close();
   server.close();
-  fs.writeFileSync(path.join(SHOTS, 'relatorio-testes.json'), JSON.stringify({ report, synth, robustness, minPair }, null, 2));
+  fs.writeFileSync(path.join(SHOTS, 'relatorio-testes.json'), JSON.stringify({ report, synth }, null, 2));
   console.log(`\n${report.length - failures}/${report.length} verificações passaram.`);
   process.exit(failures ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

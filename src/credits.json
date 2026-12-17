@@ -1,0 +1,160 @@
+{
+ "checked": "17/12/2026",
+ "changes": "Modificações: recorte quadrado no rosto, remoção do fundo, preto e branco com mais contraste, fundo azul #2F5BFF.",
+ "font": {
+  "name": "Geist",
+  "author": "The Geist Project Authors (Vercel)",
+  "license": "SIL Open Font License 1.1",
+  "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+  "source_url": "https://github.com/vercel/geist-font"
+ },
+ "portraits": [
+  {
+   "id": "agostinho",
+   "name": "Agostinho de Hipona",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "aquino",
+   "name": "Tomás de Aquino",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "ratzinger",
+   "name": "Joseph Ratzinger",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "rahner",
+   "name": "Karl Rahner",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "palamas",
+   "name": "Gregório Palamas",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "ware",
+   "name": "Kallistos Ware",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "lutero",
+   "name": "Martinho Lutero",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "bonhoeffer",
+   "name": "Dietrich Bonhoeffer",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "calvino",
+   "name": "João Calvino",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "grudem",
+   "name": "Wayne Grudem",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "spurgeon",
+   "name": "Charles Spurgeon",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "graham",
+   "name": "Billy Graham",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "wesley",
+   "name": "John Wesley",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "arminio",
+   "name": "Jacó Armínio",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "fee",
+   "name": "Gordon Fee",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "horton",
+   "name": "Stanley Horton",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "schleiermacher",
+   "name": "Friedrich Schleiermacher",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "tillich",
+   "name": "Paul Tillich",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "bultmann",
+   "name": "Rudolf Bultmann",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "barth",
+   "name": "Karl Barth",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  },
+  {
+   "id": "lewis",
+   "name": "C. S. Lewis",
+   "status": "initials",
+   "reason": "retrato ainda não incluído.",
+   "detail": "não buscado"
+  }
+ ]
+}

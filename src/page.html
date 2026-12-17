@@ -2,787 +2,442 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src @SCRIPT_HASHES@; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src @SCRIPT_HASHES@; style-src 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Teste de 20 afirmações que estima sua afinidade com oito tradições cristãs. Todo o cálculo acontece no seu navegador.">
-<title>Afinidade teológica: um teste de vinte afirmações</title>
-<!--
-  Fonte: EB Garamond (subconjunto latino), © The EB Garamond Project Authors,
-  SIL Open Font License 1.1. Embutida para que a página não faça nenhuma
-  requisição externa.
--->
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Vinte afirmações para estimar sua afinidade com oito tradições cristãs. Tudo é calculado no seu navegador.">
+<title>Afinidade teológica</title>
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/*@FONTS@*/
+/*@BASE_CSS@*/
 
-:root {
-  --paper: #f6f0e4;
-  --paper-2: #ece4d3;
-  --ink: #211c16;
-  --ink-2: #574c40;
-  --ink-3: #685c4e;
-  --rule: #cbbda3;
-  --rule-strong: #8f8170;
-  --rubric: #a8321f;
-  --on-rubric: #fbf7ef;
-  --s-user: #a8321f;
-  --s-trad: #1f5fa6;
-  --s-other: #857868;
-  --focus: #1f5fa6;
-  --serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
-    --paper: #1c1915; --paper-2: #28231d; --ink: #ede5d4; --ink-2: #c3b8a4; --ink-3: #a99d88;
-    --rule: #40382e; --rule-strong: #6f6556; --rubric: #e98a73; --on-rubric: #1c1915;
-    --s-user: #e2725b; --s-trad: #5b93dc; --s-other: #8f8474; --focus: #7fb0ef;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #1c1915; --paper-2: #28231d; --ink: #ede5d4; --ink-2: #c3b8a4; --ink-3: #a99d88;
-  --rule: #40382e; --rule-strong: #6f6556; --rubric: #e98a73; --on-rubric: #1c1915;
-  --s-user: #e2725b; --s-trad: #5b93dc; --s-other: #8f8474; --focus: #7fb0ef;
-  color-scheme: dark;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 1.1875rem;
-  line-height: 1.5;
-  font-kerning: normal;
-  font-variant-ligatures: common-ligatures;
-  overflow-wrap: break-word;
-}
-[hidden] { display: none !important; }
-p { margin: 0 0 1em; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .15em; }
-cite { font-style: italic; }
-.wrap { max-width: 38rem; margin: 0 auto; padding: 0 1.25rem; }
-
-.skip { position: absolute; left: -9999px; top: 0; background: var(--paper); color: var(--ink); padding: .5rem 1rem; z-index: 10; }
-.skip:focus { left: .5rem; top: .5rem; }
-
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-[tabindex="-1"]:focus { outline: none; }
-
-/* ---------- Cabeçalho corrido ---------- */
-.masthead { border-bottom: 1px solid var(--rule); }
-.masthead .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; }
-.smallcaps { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; }
-.masthead__title { color: var(--ink-2); text-decoration: none; }
-.linkbtn {
-  font: inherit; font-size: .95rem; color: var(--ink-2); background: none; border: 0; padding: .6rem 0;
-  min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule-strong);
-  text-decoration-thickness: 1px; text-underline-offset: .2em;
-}
-.linkbtn:hover { color: var(--ink); }
-
-/* ---------- Ornamentos ---------- */
-.ornament { display: block; margin: 1.5rem auto; width: 9rem; height: 12px; color: var(--rule-strong); }
-.rule-double { border: 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); height: 4px; margin: 2rem 0; }
-
-/* ---------- Botões ---------- */
-.btn {
-  font: inherit; font-size: 1.0625rem; letter-spacing: .03em; line-height: 1.2;
-  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
-  min-height: 48px; padding: .75em 1.4em; border-radius: 2px;
-  border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
-}
-.btn:hover { background: var(--paper-2); }
-.btn--primary { background: var(--rubric); border-color: var(--rubric); color: var(--on-rubric); }
-.btn--primary:hover { background: var(--rubric); filter: brightness(1.06); }
-.btn[disabled] { opacity: .45; cursor: default; }
-.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0; }
-
-/* ---------- Abertura (folha de rosto) ---------- */
-.titlepage { text-align: center; padding: 2.75rem 0 .5rem; }
-.kicker { color: var(--rubric); margin: 0 0 .9rem; }
-h1 {
-  font-weight: 500; font-size: clamp(2.6rem, 12vw, 4.25rem); line-height: 1; letter-spacing: -.01em;
-  margin: 0 0 .9rem;
-}
-.subtitle { font-style: italic; font-size: 1.3rem; line-height: 1.35; color: var(--ink-2); margin: 0 auto; max-width: 26rem; }
-.lede::first-letter {
-  float: left; font-size: 3.7em; line-height: .8; padding: .07em .09em 0 0; color: var(--rubric); font-weight: 500;
-}
-.intro-body { margin-top: 1rem; }
-.note { font-size: 1rem; color: var(--ink-2); border-left: 2px solid var(--rubric); padding: .1rem 0 .1rem 1rem; margin: 1.5rem 0; }
-.note strong { color: var(--ink); font-weight: 600; }
-.start { text-align: center; margin: 2rem 0 1rem; }
-.hint { font-size: .9rem; color: var(--ink-3); text-align: center; }
-@media (hover: none) { .hint--keys, .opt__key { display: none !important; } }
+/* ---------- Abertura ---------- */
+.intro { min-height: calc(100svh - 72px); display: flex; flex-direction: column; justify-content: center; padding: 48px 0 96px; }
+.intro h1 { font-size: clamp(2.75rem, 10.5vw, 5.5rem); line-height: 1.02; letter-spacing: -.04em; font-weight: 700; margin: 0 0 24px; max-width: 13ch; }
+.intro .lead { font-size: clamp(1.25rem, 3.2vw, 1.5rem); color: var(--muted); margin: 0 0 40px; max-width: 30ch; }
 
 /* ---------- Pergunta ---------- */
-.quiz-head { padding-top: 1.5rem; }
-.runhead { display: flex; justify-content: space-between; align-items: baseline; color: var(--ink-2); margin: 0 0 .6rem; }
-.runhead .count { font-variant-numeric: tabular-nums; letter-spacing: .06em; }
-.progress { height: 3px; background: var(--paper-2); position: relative; overflow: hidden; }
-.progress > span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--rubric); transition: width .25s ease; }
-.statement {
-  font-weight: 500; font-size: clamp(1.375rem, 5.4vw, 1.875rem); line-height: 1.28;
-  margin: 1.75rem 0 1.5rem; min-height: 4.2em; transition: opacity .18s ease;
+.quiz { min-height: calc(100svh - 72px); display: flex; flex-direction: column; padding-bottom: 32px; }
+.quiz__bar { display: flex; align-items: center; gap: 12px; padding: 8px 0 0; }
+.quiz__bar .iconbtn { margin-left: -10px; }
+.progress { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.progress > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .3s ease; }
+.count { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 3.2em; text-align: right; }
+.quiz__body { flex: 1; display: flex; align-items: center; padding: 40px 0; }
+.statement { font-size: clamp(1.75rem, 6.6vw, 3rem); line-height: 1.16; letter-spacing: -.025em; font-weight: 600; margin: 0; max-width: 22ch; animation: rise .2s ease both; }
+.scale { max-width: 460px; width: 100%; margin: 0 auto; }
+.dots { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dot {
+  flex: none; border-radius: 50%; border: 2px solid var(--mark); background: var(--bg); cursor: pointer; padding: 0;
+  display: grid; place-items: center; color: #fff; transition: background-color .12s ease, border-color .12s ease;
 }
-.statement::before { content: "\201C"; color: var(--rubric); margin-left: -.42em; padding-right: .04em; }
-.statement::after { content: "\201D"; color: var(--rubric); }
-.statement.is-fading { opacity: 0; }
-.options { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
-.options li { margin: 0; }
-.opt {
-  position: relative; display: flex; align-items: baseline; gap: .75rem; width: 100%;
-  font: inherit; font-size: 1.125rem; line-height: 1.3; text-align: left; color: var(--ink);
-  background: none; border: 0; border-bottom: 1px solid var(--rule);
-  padding: .8rem .5rem .8rem 1.7rem; min-height: 52px; cursor: pointer;
+.dot svg { width: 45%; height: 45%; visibility: hidden; }
+.dot--1, .dot--5 { width: 64px; height: 64px; }
+.dot--2, .dot--4 { width: 52px; height: 52px; }
+.dot--3 { width: 44px; height: 44px; }
+.dot:hover { border-color: var(--accent); }
+.dot[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.dot[aria-pressed="true"] svg { visibility: visible; }
+.ends { display: flex; justify-content: space-between; margin: 14px 0 0; color: var(--muted); }
+.unsure-wrap { text-align: center; margin-top: 28px; }
+.pill {
+  font: inherit; font-weight: 500; color: var(--text); background: var(--surface); border: 0; border-radius: 999px;
+  min-height: 48px; padding: 0 24px; cursor: pointer;
 }
-.opt::before { content: "\00B6"; position: absolute; left: .4rem; top: .78rem; color: var(--rubric); opacity: 0; }
-.opt:hover { background: var(--paper-2); }
-.opt[aria-pressed="true"] { color: var(--rubric); font-weight: 600; }
-.opt[aria-pressed="true"]::before { opacity: 1; }
-.opt__key {
-  margin-left: auto; font: inherit; font-size: .85rem; font-weight: 400; color: var(--ink-3);
-  border: 1px solid var(--rule); border-radius: 2px; padding: 0 .45em; line-height: 1.5;
-}
-.opt--unsure { font-style: italic; }
-.options--unsure { margin-top: .75rem; }
-.quiz-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1.25rem 0 .5rem; }
+.pill:hover { background: var(--surface-2); }
+.pill[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 
 /* ---------- Desempate ---------- */
-.tie-options .opt { font-size: 1.125rem; padding-top: 1rem; padding-bottom: 1rem; }
+.tie { padding: 48px 0 64px; max-width: 640px; }
+.tie h2 { font-size: clamp(2.25rem, 8vw, 3.5rem); line-height: 1.05; letter-spacing: -.035em; margin: 8px 0 16px; }
+.tie .lead { color: var(--muted); margin: 0 0 32px; font-size: 1.25rem; }
+.choices { display: grid; gap: 12px; }
+.choice {
+  font: inherit; font-size: 1.25rem; line-height: 1.35; font-weight: 500; text-align: left; color: var(--text);
+  background: var(--surface); border: 2px solid transparent; border-radius: 18px; padding: 20px 22px; cursor: pointer;
+}
+.choice:hover { border-color: var(--accent); }
+.tie .unsure-wrap { text-align: left; margin-top: 20px; }
 
 /* ---------- Resultado ---------- */
-.result-head { padding: 2.25rem 0 .5rem; text-align: center; }
-.result-name { font-size: clamp(2.5rem, 12vw, 4rem); font-weight: 500; line-height: 1.02; margin: .2rem 0 .5rem; }
-.result-aff { font-size: 1.35rem; color: var(--rubric); margin: 0 0 .25rem; }
-.result-family { font-style: italic; color: var(--ink-2); margin: 0 0 1.25rem; }
-.result-desc { text-align: left; }
-.tie-note { font-size: 1rem; color: var(--ink-2); text-align: left; border-left: 2px solid var(--rule-strong); padding-left: 1rem; }
-
-.section { border-top: 1px solid var(--rule); padding-top: 1.5rem; margin-top: 2.25rem; }
-.section h3 { font-weight: 500; font-size: 1.5rem; line-height: 1.2; margin: 0 0 .35rem; }
-.section h3 .num { color: var(--rubric); font-size: .8rem; letter-spacing: .16em; display: block; margin-bottom: .3rem; }
-.section .dek { color: var(--ink-2); font-size: 1rem; margin-bottom: 1.25rem; }
-
-.rank { list-style: none; margin: 0; padding: 0; }
-.rank li {
-  display: grid; grid-template-columns: 7.25rem 1fr 2.9rem; align-items: center; gap: .75rem;
-  padding: .45rem 0; font-size: 1.0625rem;
+.result { padding: 32px 0 80px; }
+.hero { text-align: center; padding: 16px 0 56px; }
+.avatar { width: 176px; height: 176px; border-radius: 50%; margin: 0 auto 28px; background: var(--accent); overflow: hidden; display: grid; place-items: center; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar--initials { background: var(--surface); color: var(--text); border: 4px solid var(--accent); font-size: 64px; font-weight: 700; letter-spacing: -.02em; }
+.hero h1 { font-size: clamp(3rem, 12vw, 5.5rem); line-height: 1; letter-spacing: -.045em; margin: 6px 0 8px; font-weight: 700; }
+.pct { font-size: clamp(2rem, 7vw, 3rem); font-weight: 700; letter-spacing: -.03em; margin: 0; font-variant-numeric: proportional-nums; }
+.pct small { font-size: 1.125rem; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+.theo-line { margin: 20px 0 0; font-size: 1.25rem; }
+.theo-line strong { font-weight: 600; }
+.hero .note { color: var(--muted); margin: 16px auto 0; max-width: 34ch; }
+.grid { display: grid; gap: 64px; }
+.block h2 { font-size: 1.5rem; letter-spacing: -.02em; font-weight: 600; margin: 0 0 20px; }
+.legend { display: flex; justify-content: center; gap: 24px; margin: 12px 0 0; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.chart .legend svg { width: 22px; height: 12px; flex: none; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.bars li { display: grid; grid-template-columns: 1fr auto; row-gap: 8px; align-items: baseline; }
+.bars .name { font-weight: 500; }
+.bars .val { font-variant-numeric: tabular-nums; font-weight: 600; }
+.bars .bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.bars .bar > span { display: block; height: 100%; border-radius: 4px; background: var(--mark); }
+.bars li.is-top .bar > span { background: var(--accent); }
+.bars--compact { gap: 16px; }
+.theo p { margin: 0 0 14px; }
+.theo strong { font-weight: 600; }
+.disclaimer { color: var(--muted); text-align: center; margin: 72px auto 0; max-width: 32ch; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 32px 0 0; }
+.status { text-align: center; color: var(--muted); min-height: 1.55em; margin: 16px 0 0; }
+.more { margin: 48px auto 0; max-width: 760px; border-top: 1px solid var(--line); }
+.more > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 64px; font-weight: 600;
 }
-.rank__bar { height: 10px; background: var(--paper-2); position: relative; }
-.rank__bar > span { position: absolute; inset: 0 auto 0 0; background: var(--s-other); border-radius: 0 4px 4px 0; }
-.rank li.is-top { font-weight: 600; }
-.rank li.is-top .rank__bar > span { background: var(--s-trad); }
-.rank__val { text-align: right; font-variant-numeric: tabular-nums; }
-
-figure { margin: 0; }
-.chart { position: relative; }
-.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.chart .grid { fill: none; stroke: var(--rule); stroke-width: 1; }
-.chart .frame { fill: none; stroke: var(--rule-strong); stroke-width: 1; }
-.chart .axis-label { fill: var(--ink-2); font-size: 13px; font-family: var(--serif); }
-.chart .pole { fill: var(--ink-2); font-size: 10.5px; letter-spacing: .12em; font-family: var(--serif); }
-.chart .s-user-line { fill: var(--s-user); fill-opacity: .1; stroke: var(--s-user); stroke-width: 2; stroke-linejoin: round; }
-.chart .s-trad-line { fill: var(--s-trad); fill-opacity: .1; stroke: var(--s-trad); stroke-width: 2; stroke-linejoin: round; }
-.chart .m-user { fill: var(--s-user); stroke: var(--paper); stroke-width: 2; }
-.chart .m-trad { fill: var(--s-trad); stroke: var(--paper); stroke-width: 2; }
-.chart .m-other { fill: var(--s-other); stroke: var(--paper); stroke-width: 2; }
-.chart .pt-label { fill: var(--ink); font-size: 12.5px; font-family: var(--serif); }
-.chart .pt-label--user { font-weight: 700; }
-.chart .hit { fill: transparent; stroke: transparent; cursor: default; }
-.chart .hit-line { stroke: transparent; stroke-width: 26; stroke-linecap: round; }
-.chart g[tabindex]:focus { outline: none; }
-.chart g[tabindex]:focus-visible .hit, .chart g[tabindex]:focus-visible .hit-line { stroke: var(--focus); stroke-width: 2; }
-.chart g[tabindex]:focus-visible .hit-line { stroke-width: 26; stroke-opacity: .15; }
-.tip {
-  position: absolute; z-index: 5; pointer-events: none; background: var(--paper); color: var(--ink);
-  border: 1px solid var(--rule-strong); padding: .4rem .6rem; font-size: .95rem; line-height: 1.3;
-  box-shadow: 0 2px 8px rgba(0,0,0,.12); max-width: 15rem;
-}
-.tip strong { font-weight: 600; }
-.tip .k { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: .35rem; }
-.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; justify-content: center; font-size: .95rem; color: var(--ink-2); margin: .5rem 0 1rem; }
-.legend .key { display: inline-flex; align-items: center; gap: .45rem; }
-.legend svg { width: 26px; height: 12px; }
-.legend .ln-user { stroke: var(--s-user); stroke-width: 2; }
-.legend .ln-trad { stroke: var(--s-trad); stroke-width: 2; }
-
-table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-caption { text-align: left; font-style: italic; color: var(--ink-2); padding-bottom: .4rem; }
-th, td { padding: .35rem .3rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary svg { width: 18px; height: 18px; transition: transform .2s ease; }
+.more[open] > summary svg { transform: rotate(180deg); }
+.more__body { display: grid; gap: 56px; padding: 24px 0 8px; }
+.more h3 { font-size: 1.25rem; font-weight: 600; margin: 0 0 16px; }
+.decisive { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.decisive p { margin: 0; }
+.decisive .q { font-weight: 500; }
+.decisive .m { color: var(--muted); margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dimtable td:first-child { width: 48%; }
-.dimtable .poles { display: block; font-size: .82rem; color: var(--ink-2); }
-details { margin: 1rem 0; }
-summary { cursor: pointer; color: var(--ink-2); min-height: 44px; display: flex; align-items: center; }
-summary:hover { color: var(--ink); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.muted { color: var(--muted); }
 
-.theo__name { font-size: 1.75rem; line-height: 1.15; font-weight: 500; margin: 0; }
-.theo__name .dates { font-size: 1rem; color: var(--ink-2); font-weight: 400; white-space: nowrap; }
-.theo__label { color: var(--ink-2); font-style: italic; margin: .25rem 0 1rem; }
-.theo dl { margin: 0; }
-.theo dt { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--rubric); margin-top: 1rem; }
-.theo dd { margin: .25rem 0 0; }
-.theo__more { font-size: 1rem; color: var(--ink-2); margin-top: 1.25rem; }
+/* ---------- Gráficos (SVG) ---------- */
+.chart { position: relative; max-width: 440px; margin: 0 auto; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .grid-line { fill: none; stroke: var(--line); stroke-width: 1; }
+.chart .label { fill: var(--muted); font-family: var(--sans); font-size: 18px; font-weight: 500; }
+.chart .label--strong { fill: var(--text); font-weight: 600; }
+.chart .user-area { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.chart .trad-area { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.chart .m-user { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.chart .m-trad { fill: var(--text); stroke: var(--bg); stroke-width: 2; }
+.chart .m-other { fill: var(--mark); stroke: var(--bg); stroke-width: 2; }
+.chart .hit { fill: transparent; }
+.chart .hit-line { stroke: transparent; stroke-width: 28; stroke-linecap: round; }
+.chart g[tabindex]:focus { outline: none; }
+.chart g[tabindex]:focus-visible .hit { stroke: var(--accent); stroke-width: 3; }
+.chart g[tabindex]:focus-visible .hit-line { stroke: var(--accent); stroke-opacity: .25; }
+.tip { position: absolute; z-index: 5; pointer-events: none; background: var(--text); color: var(--bg); border-radius: 10px; padding: 8px 12px; line-height: 1.35; max-width: 240px; }
+.tip strong { font-weight: 600; }
 
-.infl { margin: 0; padding: 0; list-style: none; counter-reset: infl; }
-.infl li { counter-increment: infl; position: relative; padding-left: 2rem; margin-bottom: 1.25rem; }
-.infl li::before { content: counter(infl, upper-roman) "."; position: absolute; left: 0; color: var(--rubric); }
-.infl__q { font-style: italic; margin: 0 0 .3rem; }
-.infl__meta { font-size: 1rem; color: var(--ink-2); margin: 0; }
+@keyframes rise { from { transform: translateY(10px); } to { transform: none; } }
+.screen { animation: rise .25s ease both; }
 
-.disclaimer { font-style: italic; font-size: 1.125rem; }
-.method { font-size: 1rem; }
-.method h4 { font-weight: 600; font-size: 1.0625rem; margin: 1.5rem 0 .4rem; }
-.method .changed { color: var(--rubric); font-weight: 600; }
-.method ul { padding-left: 1.2rem; }
-.method li { margin-bottom: .5rem; }
-
-.colophon { border-top: 1px solid var(--rule); margin-top: 3rem; padding: 1.25rem 0 2.5rem; font-size: .9rem; color: var(--ink-2); text-align: center; }
-
-.screen { animation: enter .3s ease both; }
-@keyframes enter { from { opacity: 0; } to { opacity: 1; } }
-
-@media (min-width: 40rem) {
-  body { font-size: 1.25rem; }
-  .titlepage { padding-top: 4rem; }
-  .rank li { grid-template-columns: 9rem 1fr 3rem; }
+@media (min-width: 960px) {
+  .hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 56px; text-align: left; max-width: 880px; margin: 0 auto; padding: 48px 0 80px; }
+  .avatar { width: 260px; height: 260px; margin: 0; }
+  .avatar--initials { font-size: 96px; }
+  .hero .note { margin-left: 0; }
+  .grid { grid-template-columns: 1.1fr 1fr; gap: 80px; align-items: start; max-width: 1040px; margin: 0 auto; }
+  .statement { max-width: 20ch; }
+  .quiz__body { justify-content: center; }
+  .quiz__body .statement { text-align: center; }
+  .result { padding-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-@media (forced-colors: active) {
-  .rank__bar > span, .progress > span { background: CanvasText !important; forced-color-adjust: none; }
-}
-@media print {
-  .masthead, .actions, .colophon { display: none; }
-}
+@media print { .top, .actions, .more > summary { display: none; } .more { display: block; } }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
-
-<header class="masthead">
-  <div class="wrap">
-    <span class="masthead__title smallcaps">Afinidade teológica</span>
-    <button type="button" class="linkbtn" id="theme-toggle" aria-pressed="false">Tema escuro</button>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="./">Afinidade teológica</a>
+    <button type="button" class="iconbtn" id="theme-toggle" aria-label="Ativar tema escuro">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
   </div>
 </header>
 
 <main id="main" class="wrap" tabindex="-1">
 
-  <!-- ===== Abertura ===== -->
-  <section class="screen" id="screen-intro" aria-labelledby="intro-title">
-    <div class="titlepage">
-      <p class="kicker smallcaps">Vinte afirmações · cinco minutos</p>
-      <h1 id="intro-title" tabindex="-1">Afinidade teológica</h1>
-      <p class="subtitle">Com qual tradição cristã suas convicções têm mais afinidade?</p>
-      <svg class="ornament" viewBox="0 0 144 12" aria-hidden="true" focusable="false"><path d="M0 6h56M88 6h56" stroke="currentColor" stroke-width="1"/><path d="M72 1l5 5-5 5-5-5z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="61" cy="6" r="1.4" fill="currentColor"/><circle cx="83" cy="6" r="1.4" fill="currentColor"/></svg>
-    </div>
-    <div class="intro-body">
-      <p class="lede">Você vai ler vinte afirmações sobre a Bíblia, a salvação, o batismo e a Ceia, os dons espirituais e a autoridade na Igreja. Para cada uma, diga o quanto concorda. Não há resposta certa: cada frase foi escrita para soar razoável a quem acredita nela, e “não sei” é uma resposta válida.</p>
-      <p>No fim, você verá a tradição mais próxima entre oito, sua posição em cinco eixos, o teólogo cujas ideias mais se parecem com as suas e as respostas que mais pesaram no resultado.</p>
-      <p class="note"><strong>Privacidade.</strong> Convicção religiosa é dado pessoal sensível pela LGPD (art. 5º, II). Por isso, todo o cálculo acontece no seu navegador: nenhuma resposta é enviada, gravada ou rastreada, e a página não carrega nada de servidores externos.</p>
-    </div>
-    <div class="start">
-      <button type="button" class="btn btn--primary" id="btn-start">Começar o teste</button>
-    </div>
-    <p class="hint hint--keys">Pelo teclado: 1 a 5 para responder, 0 para “não sei”, seta para a esquerda para voltar.</p>
+  <section class="screen intro" id="screen-intro" aria-labelledby="intro-title">
+    <h1 id="intro-title" tabindex="-1">Com qual tradição cristã você tem mais afinidade?</h1>
+    <p class="lead">Responda a vinte afirmações em cinco minutos; nada do que você marcar sai deste aparelho.</p>
+    <div><button type="button" class="btn btn--primary" id="btn-start">Começar</button></div>
   </section>
 
-  <!-- ===== Pergunta ===== -->
-  <section class="screen" id="screen-quiz" hidden aria-label="Questionário">
-    <div class="quiz-head">
-      <p class="runhead"><span class="smallcaps" id="q-roman">Afirmação I</span><span class="count smallcaps" id="q-count">1 de 20</span></p>
-      <div class="progress" role="progressbar" aria-label="Progresso do teste" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="q-progress"><span></span></div>
+  <section class="screen quiz" id="screen-quiz" hidden aria-label="Questionário">
+    <div class="quiz__bar">
+      <button type="button" class="iconbtn" id="btn-back" aria-label="Voltar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="progress" id="q-progress" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span></span></div>
+      <span class="count" id="q-count" aria-hidden="true">1/20</span>
+      <button type="button" class="iconbtn" id="btn-next" aria-label="Avançar" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </div>
-    <h2 class="statement" id="q-text" tabindex="-1" aria-live="off"></h2>
-    <div role="group" aria-labelledby="q-text">
-      <ul class="options" id="q-options"></ul>
-      <ul class="options options--unsure" id="q-unsure"></ul>
+    <div class="quiz__body"><h2 class="statement" id="q-text" tabindex="-1"></h2></div>
+    <div class="scale" role="group" aria-labelledby="q-text">
+      <div class="dots" id="q-options"></div>
+      <div class="ends" aria-hidden="true"><span>Discordo</span><span>Concordo</span></div>
+      <div class="unsure-wrap"><button type="button" class="pill" id="q-unsure" aria-pressed="false" aria-keyshortcuts="0">Não sei</button></div>
     </div>
-    <nav class="quiz-nav" aria-label="Navegação do teste">
-      <button type="button" class="btn" id="btn-back">‹ Voltar</button>
-      <button type="button" class="btn" id="btn-next" hidden>Avançar ›</button>
-    </nav>
-    <p class="hint hint--keys">Teclas 1 a 5 respondem, 0 marca “não sei”, seta para a esquerda volta.</p>
   </section>
 
-  <!-- ===== Desempate ===== -->
-  <section class="screen" id="screen-tie" hidden aria-labelledby="tie-title">
-    <div class="result-head">
-      <p class="kicker smallcaps">Empate técnico</p>
-      <h2 class="result-name" id="tie-title" tabindex="-1"></h2>
-    </div>
-    <p id="tie-text"></p>
-    <div role="group" aria-labelledby="tie-question">
-      <ul class="options tie-options" id="tie-options"></ul>
-    </div>
-    <p class="hint hint--keys" id="tie-question">Escolha a afirmação mais próxima do que você pensa (teclas 1 e 2; 0 para nenhuma).</p>
+  <section class="screen tie" id="screen-tie" hidden aria-labelledby="tie-title">
+    <p class="eyebrow">Empate técnico</p>
+    <h2 id="tie-title" tabindex="-1"></h2>
+    <p class="lead">Qual frase está mais perto do que você pensa?</p>
+    <div class="choices" id="tie-options" role="group" aria-labelledby="tie-title"></div>
+    <div class="unsure-wrap"><button type="button" class="pill" id="tie-none">Nenhuma das duas</button></div>
   </section>
 
-  <!-- ===== Resultado ===== -->
-  <section class="screen" id="screen-result" hidden aria-labelledby="result-title">
-    <div class="result-head">
-      <p class="kicker smallcaps" id="result-kicker">Tradição mais próxima</p>
-      <h2 class="result-name" id="result-title" tabindex="-1"></h2>
-      <p class="result-aff" id="result-aff"></p>
-      <p class="result-family" id="result-family"></p>
+  <section class="screen result" id="screen-result" hidden aria-labelledby="result-title">
+    <div class="hero">
+      <div class="avatar" id="hero-avatar"></div>
+      <div>
+        <p class="eyebrow" id="result-kicker">Sua tradição mais próxima</p>
+        <h1 id="result-title" tabindex="-1"></h1>
+        <p class="pct" id="result-pct"></p>
+        <p class="theo-line" id="result-theo"></p>
+        <p class="note" id="result-note" hidden></p>
+      </div>
     </div>
-    <p class="result-desc" id="result-desc"></p>
-    <p class="tie-note" id="result-tie" hidden></p>
 
     <div id="result-body">
-      <section class="section" aria-labelledby="h-rank">
-        <h3 id="h-rank"><span class="num smallcaps">I</span>As oito tradições</h3>
-        <p class="dek">Afinidade de 0 a 100%, calculada pela distância entre o seu perfil e o de cada tradição nos cinco eixos.</p>
-        <ol class="rank" id="rank"></ol>
-      </section>
-
-      <section class="section" aria-labelledby="h-radar">
-        <h3 id="h-radar"><span class="num smallcaps">II</span>Cinco eixos</h3>
-        <p class="dek" id="radar-dek"></p>
-        <figure class="chart" id="radar-fig">
-          <svg id="radar" role="img" aria-labelledby="radar-desc"></svg>
-          <div class="tip" id="radar-tip" hidden></div>
-          <figcaption class="legend" id="radar-legend"></figcaption>
-        </figure>
-        <p id="radar-desc" hidden></p>
-        <table class="dimtable" id="dimtable"></table>
-      </section>
-
-      <section class="section" aria-labelledby="h-quad">
-        <h3 id="h-quad"><span class="num smallcaps">III</span>Mapa das tradições</h3>
-        <p class="dek">Horizontal: média dos eixos Autoridade e Sacramentos, da Palavra e do indivíduo à Igreja e ao sacramento. Vertical: Leitura bíblica, do confessional ao revisionista.</p>
-        <figure class="chart" id="quad-fig">
-          <svg id="quad" role="img" aria-labelledby="quad-desc"></svg>
-          <div class="tip" id="quad-tip" hidden></div>
-        </figure>
-        <p id="quad-desc" hidden></p>
-        <details>
-          <summary>Ver coordenadas em tabela</summary>
-          <table id="quadtable"></table>
-        </details>
-      </section>
-
-      <section class="section theo" aria-labelledby="h-theo">
-        <h3 id="h-theo"><span class="num smallcaps">IV</span>Teólogo mais próximo</h3>
-        <div id="theo"></div>
-      </section>
-
-      <section class="section" aria-labelledby="h-infl">
-        <h3 id="h-infl"><span class="num smallcaps">V</span>As três respostas que mais pesaram</h3>
-        <p class="dek" id="infl-dek"></p>
-        <ol class="infl" id="infl"></ol>
-      </section>
+      <div class="grid">
+        <section class="block" aria-labelledby="h-radar">
+          <h2 id="h-radar">Seu perfil</h2>
+          <figure class="chart" id="radar-fig">
+            <svg id="radar" role="img" aria-labelledby="radar-desc"></svg>
+            <div class="tip" id="radar-tip" hidden></div>
+            <figcaption class="legend" id="radar-legend"></figcaption>
+          </figure>
+          <p id="radar-desc" hidden></p>
+        </section>
+        <div class="grid-col">
+          <section class="block" aria-labelledby="h-top">
+            <h2 id="h-top">Tradições mais próximas</h2>
+            <ol class="bars" id="top3"></ol>
+          </section>
+          <section class="block theo" aria-labelledby="h-theo" style="margin-top:56px">
+            <h2 id="h-theo"></h2>
+            <div id="theo"></div>
+          </section>
+        </div>
+      </div>
     </div>
 
-    <section class="section" aria-labelledby="h-warn">
-      <h3 id="h-warn"><span class="num smallcaps" id="warn-num">VI</span>Aviso</h3>
-      <p class="disclaimer">O teste indica afinidade, não define a fé de ninguém.</p>
-      <p>Ele compara suas respostas com perfis simplificados de oito tradições, cada uma com enorme diversidade interna. Serve como ponto de partida para leitura e conversa, não substitui sua comunidade, as fontes de cada tradição nem o seu próprio discernimento.</p>
-    </section>
-
+    <p class="disclaimer">O teste indica afinidade, não define a fé de ninguém.</p>
     <div class="actions">
-      <button type="button" class="btn btn--primary" id="btn-download">Baixar resultado como imagem</button>
-      <button type="button" class="btn" id="btn-review">Revisar respostas</button>
-      <button type="button" class="btn" id="btn-restart">Refazer o teste</button>
+      <button type="button" class="btn btn--primary" id="btn-download">Baixar imagem</button>
+      <button type="button" class="btn btn--ghost" id="btn-restart">Refazer</button>
     </div>
-    <p class="hint" id="download-status" role="status"></p>
+    <p class="status" id="download-status" role="status"></p>
 
-    <details class="method" id="method">
-      <summary>Sobre o método: fórmula, vetores e limites</summary>
-      <div id="method-body"></div>
+    <details class="more" id="more">
+      <summary>Ver detalhes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <div class="more__body" id="more-body">
+        <section id="sec-rank"><h3>Ranking completo</h3><ol class="bars bars--compact" id="rank"></ol></section>
+        <section id="sec-quad"><h3>Mapa das tradições</h3>
+          <p class="muted">Horizontal: Palavra e indivíduo (0) a Igreja e sacramento (100). Vertical: confessional (0) a revisionista (100).</p>
+          <figure class="chart" id="quad-fig"><svg id="quad" role="img" aria-labelledby="quad-desc"></svg><div class="tip" id="quad-tip" hidden></div></figure>
+          <p id="quad-desc" hidden></p>
+        </section>
+        <section id="sec-decisive"><h3>Respostas decisivas</h3><ol class="decisive" id="decisive"></ol></section>
+        <section id="sec-about"><h3 id="about-title"></h3><p id="about-text"></p></section>
+        <section id="sec-values"><h3>Valores por eixo</h3><table id="values"></table></section>
+        <section id="sec-method"><h3>Como calculamos</h3><div id="method"></div></section>
+        <p><a href="creditos.html">Créditos das imagens e da fonte</a></p>
+      </div>
     </details>
   </section>
-
 </main>
 
-<footer class="colophon">
-  <div class="wrap">Página estática, sem cookies, sem rastreamento e sem requisições externas. Nada do que você responde sai deste aparelho.</div>
-</footer>
-
 <!-- =====================================================================
-     CONFIGURAÇÃO: perguntas, vetores, teólogos e desempates.
-     Só dados. Nenhuma lógica de interface ou de cálculo aqui.
-     Vetores na ordem [A, G, S, D, E], cada eixo de 0 a 100:
-       A Autoridade        0 só a Escritura          100 Escritura, Tradição e Magistério
-       G Salvação          0 monergismo              100 sinergismo
-       S Sacramentos       0 memorial                100 meio eficaz de graça
-       D Dons espirituais  0 cessaram                100 plenamente atuais
-       E Leitura bíblica   0 inerrância              100 histórico-crítica
+     CONFIGURAÇÃO: só dados (perguntas, vetores, teólogos, desempates).
+     Vetores na ordem [A, G, S, D, E], de 0 a 100:
+       A Autoridade        0 só a Escritura    100 Escritura, Tradição e Magistério
+       G Salvação          0 monergismo        100 sinergismo
+       S Sacramentos       0 memorial          100 meio eficaz de graça
+       D Dons espirituais  0 cessaram          100 plenamente atuais
+       E Leitura bíblica   0 inerrância        100 histórico-crítica
      direction: 1 = concordar puxa para 100; -1 = concordar puxa para 0.
+     photos é preenchido pelo build a partir de src/credits.json.
      ===================================================================== -->
 <script>
 window.QUIZ_CONFIG = (function () {
   'use strict';
   function deepFreeze(o) { Object.values(o).forEach(function (v) { if (v && typeof v === 'object') deepFreeze(v); }); return Object.freeze(o); }
   return deepFreeze({
-    version: '1.0.0',
-    settings: {
-      tieThreshold: 5,      // pontos percentuais entre 1º e 2º abaixo dos quais há empate
-      minOpinative: 6,      // mínimo de respostas com posição (nem neutro, nem "não sei")
-      minDimensions: 3,     // mínimo de eixos com pelo menos uma resposta
-      minSignal: 7.5        // distância quadrática média mínima do centro (50) nos eixos
-    },
+    version: '2.0.0',
+    settings: { tieThreshold: 5, minOpinative: 6, minDimensions: 3, minSignal: 7.5 },
     scale: [
       { value: 0,   label: 'Discordo totalmente', key: '1' },
       { value: 25,  label: 'Discordo',            key: '2' },
-      { value: 50,  label: 'Nem concordo nem discordo', key: '3' },
+      { value: 50,  label: 'Neutro',              key: '3' },
       { value: 75,  label: 'Concordo',            key: '4' },
       { value: 100, label: 'Concordo totalmente', key: '5' }
     ],
     unsure: { label: 'Não sei', key: '0' },
     dimensions: [
-      { id: 'A', name: 'Autoridade',       radar: ['Autoridade'],         low: 'só a Escritura',        high: 'Escritura, Tradição e Magistério' },
-      { id: 'G', name: 'Salvação',         radar: ['Salvação'],           low: 'obra só de Deus',       high: 'cooperação humana' },
-      { id: 'S', name: 'Sacramentos',      radar: ['Sacramentos'],        low: 'memorial',              high: 'meio eficaz de graça' },
-      { id: 'D', name: 'Dons espirituais', radar: ['Dons'],               low: 'cessaram',              high: 'plenamente atuais' },
-      { id: 'E', name: 'Leitura bíblica',  radar: ['Leitura', 'bíblica'], low: 'inerrância',            high: 'histórico-crítica' }
+      { id: 'A', name: 'Autoridade',       radar: ['Autoridade'],         low: 'só a Escritura',  high: 'Escritura, Tradição e Magistério' },
+      { id: 'G', name: 'Salvação',         radar: ['Salvação'],           low: 'obra só de Deus', high: 'cooperação humana' },
+      { id: 'S', name: 'Sacramentos',      radar: ['Sacramentos'],        low: 'memorial',        high: 'meio eficaz de graça' },
+      { id: 'D', name: 'Dons espirituais', radar: ['Dons'],               low: 'cessaram',        high: 'plenamente atuais' },
+      { id: 'E', name: 'Leitura bíblica',  radar: ['Leitura', 'bíblica'], low: 'inerrância',      high: 'histórico-crítica' }
     ],
     questions: [
-      { id: 'A1', dim: 'A', direction: 1,  text: 'Para entender bem a Bíblia, precisamos da interpretação que a Igreja guardou e transmitiu ao longo dos séculos.' },
-      { id: 'A2', dim: 'A', direction: 1,  text: 'Quando os líderes da Igreja, reunidos, definem oficialmente uma doutrina, todos os fiéis devem aceitá-la, mesmo sem compreendê-la por inteiro.' },
-      { id: 'A3', dim: 'A', direction: -1, text: 'Com a ajuda de Deus, qualquer pessoa sincera consegue entender o essencial da Bíblia lendo-a por conta própria.' },
-      { id: 'A4', dim: 'A', direction: -1, text: 'Nenhuma tradição, concílio ou líder religioso tem autoridade sobre a consciência do cristão; só a Bíblia tem.' },
-
+      { id: 'A1', dim: 'A', direction: 1,  text: 'Para entender a Bíblia, precisamos da interpretação que a Igreja guardou ao longo dos séculos.' },
+      { id: 'A2', dim: 'A', direction: 1,  text: 'Quando os líderes da Igreja definem oficialmente uma doutrina, todos os fiéis devem aceitá-la.' },
+      { id: 'A3', dim: 'A', direction: -1, text: 'Com a ajuda de Deus, qualquer pessoa sincera entende o essencial da Bíblia lendo sozinha.' },
+      { id: 'A4', dim: 'A', direction: -1, text: 'Nenhuma tradição, concílio ou líder religioso tem autoridade sobre a consciência; só a Bíblia tem.' },
       { id: 'G1', dim: 'G', direction: 1,  text: 'Deus oferece a salvação a todos, mas cabe a cada pessoa aceitá-la ou recusá-la livremente.' },
-      { id: 'G2', dim: 'G', direction: 1,  text: 'Mesmo quem teve uma fé verdadeira pode se afastar de Deus a ponto de perder a salvação.' },
-      { id: 'G3', dim: 'G', direction: -1, text: 'A salvação é obra exclusiva de Deus: a pessoa não coopera em nada, apenas recebe o que Deus faz.' },
-      { id: 'G4', dim: 'G', direction: -1, text: 'Antes da criação do mundo, Deus já havia escolhido quem seria salvo, sem depender do que essas pessoas fariam.' },
-
-      { id: 'S1', dim: 'S', direction: 1,  text: 'No batismo, Deus realmente age: a pessoa recebe perdão e vida nova, e não apenas dá um testemunho público.' },
-      { id: 'S2', dim: 'S', direction: 1,  text: 'Na Ceia do Senhor (a comunhão), Cristo está realmente presente no pão e no vinho, e não só na memória de quem participa.' },
-      { id: 'S3', dim: 'S', direction: -1, text: 'A Ceia do Senhor é, acima de tudo, um memorial: um momento de lembrar com gratidão o sacrifício de Cristo.' },
-      { id: 'S4', dim: 'S', direction: -1, text: 'Batismo e Ceia são atos de obediência e símbolos da fé; a graça de Deus chega pela fé pessoal, não pelo rito.' },
-
-      { id: 'D1', dim: 'D', direction: 1,  text: 'Deus continua concedendo dons como falar em línguas e profetizar, assim como nos tempos dos apóstolos.' },
+      { id: 'G2', dim: 'G', direction: 1,  text: 'Quem teve fé verdadeira pode se afastar de Deus e perder a salvação.' },
+      { id: 'G3', dim: 'G', direction: -1, text: 'A salvação é obra exclusiva de Deus: a pessoa não coopera em nada, apenas recebe.' },
+      { id: 'G4', dim: 'G', direction: -1, text: 'Antes da criação, Deus escolheu quem seria salvo, sem depender do que cada um faria.' },
+      { id: 'S1', dim: 'S', direction: 1,  text: 'No batismo, Deus de fato perdoa e dá vida nova; não é só um testemunho.' },
+      { id: 'S2', dim: 'S', direction: 1,  text: 'Na Ceia do Senhor (a comunhão), Cristo está realmente presente no pão e no vinho.' },
+      { id: 'S3', dim: 'S', direction: -1, text: 'A Ceia é, acima de tudo, um memorial para lembrar o sacrifício de Cristo.' },
+      { id: 'S4', dim: 'S', direction: -1, text: 'Batismo e Ceia são símbolos; a graça vem pela fé pessoal, não pelo rito.' },
+      { id: 'D1', dim: 'D', direction: 1,  text: 'Deus continua concedendo dons como línguas e profecia, assim como nos tempos dos apóstolos.' },
       { id: 'D2', dim: 'D', direction: 1,  text: 'Quando a igreja ora com fé por um doente, é normal esperar uma cura milagrosa.' },
-      { id: 'D3', dim: 'D', direction: -1, text: 'Dons extraordinários, como línguas e profecias, cumpriram seu papel no início da Igreja e não são mais necessários hoje.' },
-      { id: 'D4', dim: 'D', direction: -1, text: 'Hoje Deus nos guia pela Bíblia e pela sabedoria do dia a dia, e não por visões, sonhos ou profecias.' },
-
-      { id: 'E1', dim: 'E', direction: 1,  text: 'Alguns relatos da Bíblia, como a criação em seis dias ou Jonas dentro do peixe, são narrativas simbólicas, e não registros históricos.' },
-      { id: 'E2', dim: 'E', direction: 1,  text: 'A Bíblia foi escrita por pessoas do seu tempo e pode conter erros de história ou de ciência sem perder seu valor espiritual.' },
-      { id: 'E3', dim: 'E', direction: -1, text: 'Tudo o que a Bíblia afirma é verdadeiro, inclusive o que diz sobre história e natureza, porque ela vem de Deus.' },
-      { id: 'E4', dim: 'E', direction: -1, text: 'Os milagres narrados nos Evangelhos aconteceram de fato, do jeito que foram registrados.' }
+      { id: 'D3', dim: 'D', direction: -1, text: 'Línguas e profecias cumpriram seu papel no início da Igreja e não são mais necessárias.' },
+      { id: 'D4', dim: 'D', direction: -1, text: 'Hoje Deus nos guia pela Bíblia e pela sabedoria, não por visões, sonhos ou profecias.' },
+      { id: 'E1', dim: 'E', direction: 1,  text: 'Relatos como a criação em seis dias ou Jonas no peixe são simbólicos, não históricos.' },
+      { id: 'E2', dim: 'E', direction: 1,  text: 'A Bíblia pode conter erros de história ou de ciência sem perder seu valor espiritual.' },
+      { id: 'E3', dim: 'E', direction: -1, text: 'Tudo o que a Bíblia afirma é verdadeiro, inclusive sobre história e natureza.' },
+      { id: 'E4', dim: 'E', direction: -1, text: 'Os milagres dos Evangelhos aconteceram de fato, do jeito que foram registrados.' }
     ],
-
-    // original = vetor proposto no briefing; vector = vetor usado após a revisão crítica.
+    // original = vetor do briefing; vector = vetor usado (justificativas no README).
     traditions: [
-      { id: 'cat', name: 'Católica', family: 'Igreja Católica Romana',
-        original: [95, 65, 100, 60, 35], vector: [95, 70, 100, 65, 45],
-        desc: 'Lê a Escritura dentro da Tradição viva da Igreja, interpretada pelo Magistério em comunhão com o bispo de Roma. Os sete sacramentos são canais reais da graça, e a salvação é dom de Deus que pede a cooperação livre da pessoa.',
-        adjust: [
-          'Salvação de 65 para 70: o Concílio de Trento afirma que o livre-arbítrio coopera com a graça e que o pecado mortal faz perder a graça; os itens sobre perda da salvação e livre aceitação puxam para cima. Fica abaixo da Ortodoxa por causa da herança agostiniano-tomista sobre a predestinação.',
-          'Dons de 60 para 65: canonizações exigem milagres reconhecidos, santuários de cura são parte da piedade comum e a Renovação Carismática é um dos maiores movimentos da Igreja.',
-          'Leitura bíblica de 35 para 45: desde a Divino Afflante Spiritu (1943) e o documento da Pontifícia Comissão Bíblica de 1993, o método histórico-crítico é tido como indispensável, e a Dei Verbum (n. 11) situa a ausência de erro na verdade consignada “para a nossa salvação”.'
-        ] },
-      { id: 'ort', name: 'Ortodoxa', family: 'Igrejas Ortodoxas do Oriente',
-        original: [90, 90, 100, 55, 25], vector: [85, 90, 100, 60, 25],
-        desc: 'Herdeira do cristianismo oriental, vive a fé como Tradição recebida dos apóstolos e dos Padres, sobretudo na liturgia. Descreve a salvação como divinização: participação crescente na vida de Deus, em cooperação com a graça.',
-        adjust: [
-          'Autoridade de 90 para 85: não há magistério central nem infalibilidade de um bispo; a autoridade é conciliar e depende da recepção da Igreja inteira. Continua muito acima de qualquer tradição protestante.',
-          'Dons de 55 para 60: ícones milagrosos, curas pela intercessão dos santos e o discernimento dos anciãos espirituais fazem parte da experiência ordinária, ainda que línguas e profecia em culto não sejam a forma típica.'
-        ] },
-      { id: 'lut', name: 'Luterana', family: 'Igrejas da Reforma luterana',
-        original: [25, 15, 80, 25, 20], vector: [25, 25, 85, 25, 20],
-        desc: 'Nascida da Reforma do século XVI, afirma a salvação somente pela graça, mediante a fé, e a Escritura como norma suprema. Mantém uma visão forte dos sacramentos: no batismo e na Ceia, Deus de fato dá aquilo que promete.',
-        adjust: [
-          'Salvação de 15 para 25: é monergista na conversão, mas a Fórmula de Concórdia rejeita a dupla predestinação e o luteranismo ensina que o crente pode cair da fé. Nos itens sobre perda da salvação e eleição, a resposta luterana não é a reformada.',
-          'Sacramentos de 80 para 85: o Catecismo Menor atribui ao batismo o perdão dos pecados e a Confissão de Augsburgo afirma a presença verdadeira do corpo e do sangue na Ceia. Só a rejeição da transubstanciação e do sacrifício da missa a separa do polo.'
-        ] },
-      { id: 'ref', name: 'Reformada', family: 'Presbiterianos e igrejas reformadas',
-        original: [15, 5, 50, 10, 5], vector: [15, 5, 50, 10, 5],
-        desc: 'Também filha da Reforma, enfatiza a soberania de Deus em tudo, inclusive na escolha de quem será salvo. Lê a Bíblia como regra suprema e sem erro, e vê os sacramentos como sinais e selos pelos quais o Espírito fortalece a fé.',
-        adjust: [
-          'Mantido. Coerente com as confissões de Westminster e de Dort: Escritura como única regra infalível, eleição incondicional e perseverança, presença espiritual de Cristo na Ceia (daí o 50) e cessação dos dons de revelação.'
-        ] },
-      { id: 'wes', name: 'Wesleyana', family: 'Metodistas e movimento de santidade',
-        original: [30, 80, 50, 50, 20], vector: [30, 80, 50, 50, 20],
-        desc: 'Surgida do avivamento inglês do século XVIII, ensina que a graça de Deus alcança todos e torna cada pessoa capaz de responder livremente. Valoriza a santidade de vida, a experiência pessoal da fé e a participação frequente na Ceia.',
-        adjust: [
-          'Mantido. O 30 em Autoridade traduz o peso dado à tradição antiga, à razão e à experiência, sempre sob a Escritura. Considerei subir Sacramentos (Wesley pregava a comunhão constante), mas o metodismo atual pratica uma visão mais baixa; 50 é a média honesta.'
-        ] },
-      { id: 'bat', name: 'Batista', family: 'Igrejas batistas',
-        original: [5, 60, 5, 30, 5], vector: [5, 45, 5, 30, 5],
-        desc: 'Tem a Bíblia como única autoridade, enfatiza a conversão pessoal e a autonomia de cada igreja local. Batiza apenas quem professa a fé e vê o batismo e a Ceia como ordenanças: atos de obediência e memória.',
-        adjust: [
-          'Salvação de 60 para 45: o batista típico no Brasil une livre decisão na conversão com a segurança eterna da salvação, e há uma vertente batista calvinista. Nos itens sobre perda da salvação ele responde como monergista; 60 o colocaria colado nos arminianos, o que os próprios itens desmentem.'
-        ] },
-      { id: 'pen', name: 'Pentecostal', family: 'Assembleias de Deus e igrejas pentecostais clássicas',
-        original: [10, 85, 10, 100, 5], vector: [10, 85, 10, 100, 5],
-        desc: 'Movimento do século XX que enfatiza a ação atual do Espírito Santo, com dons como línguas, profecia e cura. Lê a Bíblia de forma conservadora e entende a fé como experiência viva com Deus no cotidiano.',
-        adjust: [
-          'Mantido. Arminiano, com possibilidade de apostasia, memorialista nas ordenanças e continuísta pleno. É o vetor mais bem definido da lista.'
-        ] },
-      { id: 'lib', name: 'Liberal', family: 'Teologia protestante liberal',
-        original: [40, 80, 30, 30, 95], vector: [40, 70, 30, 25, 95],
-        desc: 'Relê a fé cristã à luz da ciência, da história e da experiência moderna. Lê a Bíblia com métodos históricos, interpreta muitos relatos como simbólicos e dá grande peso à ética e à consciência individual.',
-        adjust: [
-          'Salvação de 80 para 70: a teologia liberal não se organiza em torno do debate entre graça e livre-arbítrio; tende ao universalismo, e seu fundador moderno, Schleiermacher, defendia a eleição. Ela rejeita os itens monergistas, mas também a ideia de perder a salvação.',
-          'Dons de 30 para 25: o ceticismo diante do sobrenatural leva a discordar de curas e profecias hoje, ainda que por razões diferentes das do cessacionismo.',
-          'Autoridade mantida em 40, com ressalva: o liberal rejeita a suficiência da Escritura, mas em favor da razão e da experiência, não do Magistério. O eixo mistura as duas coisas; 40 representa “rejeita os dois polos”.'
-        ] }
+      { id: 'cat', name: 'Católica', original: [95, 65, 100, 60, 35], vector: [95, 70, 100, 65, 45],
+        desc: 'Lê a Escritura dentro da Tradição, interpretada pelo Magistério. Os sacramentos são canais reais da graça, e a salvação pede cooperação livre.' },
+      { id: 'ort', name: 'Ortodoxa', original: [90, 90, 100, 55, 25], vector: [85, 90, 100, 60, 25],
+        desc: 'Vive a fé como Tradição recebida dos apóstolos, sobretudo na liturgia. A salvação é divinização, em cooperação com a graça.' },
+      { id: 'lut', name: 'Luterana', original: [25, 15, 80, 25, 20], vector: [25, 25, 85, 25, 20],
+        desc: 'Salvação somente pela graça, mediante a fé, e Escritura como norma suprema. No batismo e na Ceia, Deus dá o que promete.' },
+      { id: 'ref', name: 'Reformada', original: [15, 5, 50, 10, 5], vector: [15, 5, 50, 10, 5],
+        desc: 'Enfatiza a soberania de Deus, inclusive na escolha de quem será salvo. A Bíblia é regra suprema e sem erro.' },
+      { id: 'wes', name: 'Wesleyana', original: [30, 80, 50, 50, 20], vector: [30, 80, 50, 50, 20],
+        desc: 'A graça alcança todos e torna cada pessoa capaz de responder livremente. Valoriza a santidade de vida e a experiência da fé.' },
+      { id: 'bat', name: 'Batista', original: [5, 60, 5, 30, 5], vector: [5, 45, 5, 30, 5],
+        desc: 'A Bíblia é a única autoridade, cada igreja local é autônoma, e só se batiza quem professa a fé.' },
+      { id: 'pen', name: 'Pentecostal', original: [10, 85, 10, 100, 5], vector: [10, 85, 10, 100, 5],
+        desc: 'Enfatiza a ação atual do Espírito Santo, com línguas, profecia e cura, e lê a Bíblia de forma conservadora.' },
+      { id: 'lib', name: 'Liberal', original: [40, 80, 30, 30, 95], vector: [40, 70, 30, 25, 95],
+        desc: 'Relê a fé à luz da ciência e da história, lê muitos relatos como simbólicos e dá peso à ética e à consciência.' }
     ],
-
-    // Vetores próprios, estimados a partir das posições documentadas de cada autor.
-    // As notas parafraseiam posições; nenhuma é citação literal.
+    // Vetores próprios de cada teólogo. Notas são paráfrases curtas, não citações.
     theologians: [
-      { id: 'agostinho', name: 'Agostinho de Hipona', short: 'Agostinho', dates: '354–430', label: 'Bispo e Pai da Igreja latina',
-        vector: [75, 10, 85, 50, 20],
-        notes: {
-          A: 'Disse que foi a autoridade da Igreja católica que o levou a crer no Evangelho, embora pusesse a Escritura acima de qualquer outro escrito.',
-          G: 'Na fase madura, contra Pelágio, defendeu que a fé e a perseverança são dons que Deus concede aos que escolheu.',
-          S: 'Via o batismo como lavagem real do pecado, necessária à salvação inclusive das crianças.',
-          D: 'Na Cidade de Deus (livro 22), registrou curas ocorridas em sua época, revendo um ceticismo anterior.',
-          E: 'Tinha a Escritura por isenta de erro, mas admitia leituras figuradas quando a letra contrariava a fé ou o que se sabe da natureza.'
-        },
+      { id: 'agostinho', name: 'Agostinho de Hipona', short: 'Agostinho', dates: '354–430', vector: [75, 10, 85, 50, 20],
+        notes: { A: 'Disse que a autoridade da Igreja o levou a crer no Evangelho.', G: 'Via a fé e a perseverança como dons dados aos escolhidos.', S: 'Via o batismo como lavagem real do pecado, também nas crianças.', D: 'Registrou curas em sua época, revendo um ceticismo anterior.', E: 'Tinha a Bíblia por sem erro, mas aceitava leituras figuradas.' },
         work: { title: 'Confissões', year: 'c. 397–400' } },
-      { id: 'aquino', name: 'Tomás de Aquino', short: 'Aquino', dates: '1225–1274', label: 'Frade dominicano, Doutor da Igreja',
-        vector: [80, 45, 100, 55, 15],
-        notes: {
-          A: 'Tomava a Escritura como autoridade decisiva da teologia, lida na fé da Igreja e com apoio dos Padres e dos concílios.',
-          G: 'Ensinou a predestinação gratuita, anterior a qualquer mérito, e também que a vontade, movida pela graça, coopera livremente.',
-          S: 'Explicou os sacramentos como causas instrumentais que de fato produzem a graça que significam.',
-          D: 'Afirmou que em todas as épocas houve quem tivesse espírito de profecia, não para nova doutrina, mas para orientar a ação.',
-          E: 'Sustentava que nada falso pode estar no sentido literal da Escritura, base de todos os sentidos espirituais.'
-        },
-        work: { title: 'Suma Teológica', year: '1265–1274', tip: 'comece pela primeira parte, questões 1 e 2' } },
-      { id: 'ratzinger', name: 'Joseph Ratzinger (Bento XVI)', short: 'Ratzinger', dates: '1927–2022', label: 'Teólogo e papa católico',
-        vector: [90, 65, 95, 50, 40],
-        notes: {
-          A: 'Como prefeito da Congregação para a Doutrina da Fé, defendeu Escritura, Tradição e Magistério como inseparáveis.',
-          G: 'Seguiu a posição católica: a graça vem primeiro, mas pede resposta livre e cooperação humana.',
-          S: 'Pôs a Eucaristia no centro da vida da Igreja e escreveu extensamente sobre a liturgia.',
-          D: 'Apoiou os novos movimentos eclesiais, inclusive os carismáticos, pedindo que se mantivessem unidos aos pastores da Igreja.',
-          E: 'Aceitou o método histórico-crítico como necessário, mas insistiu em seus limites e na leitura da Bíblia dentro da fé da Igreja.'
-        },
+      { id: 'aquino', name: 'Tomás de Aquino', short: 'Aquino', dates: '1225–1274', vector: [80, 45, 100, 55, 15],
+        notes: { A: 'Lia a Escritura na fé da Igreja, com os Padres e os concílios.', G: 'Unia predestinação gratuita e cooperação livre com a graça.', S: 'Via os sacramentos como causas que de fato produzem a graça.', D: 'Afirmava que em toda época há quem tenha espírito de profecia.', E: 'Dizia que nada falso cabe no sentido literal da Escritura.' },
+        work: { title: 'Suma Teológica', year: '1265–1274' } },
+      { id: 'ratzinger', name: 'Joseph Ratzinger', short: 'Ratzinger', dates: '1927–2022', vector: [90, 65, 95, 50, 40],
+        notes: { A: 'Defendeu Escritura, Tradição e Magistério como inseparáveis.', G: 'A graça vem primeiro, mas pede resposta livre.', S: 'Pôs a Eucaristia no centro da vida da Igreja.', D: 'Apoiou movimentos carismáticos unidos aos pastores.', E: 'Aceitou a crítica histórica, mas apontou seus limites.' },
         work: { title: 'Introdução ao Cristianismo', year: '1968' } },
-      { id: 'rahner', name: 'Karl Rahner', short: 'Rahner', dates: '1904–1984', label: 'Jesuíta, teólogo católico',
-        vector: [80, 75, 90, 45, 60],
-        notes: {
-          A: 'Perito no Concílio Vaticano II, trabalhou dentro do Magistério, propondo reinterpretar a tradição para o ser humano moderno.',
-          G: 'Sustentou que Deus oferece a graça a todo ser humano, que a acolhe ou recusa livremente, até sem conhecer o Evangelho.',
-          S: 'Descreveu a Igreja como sacramento fundamental e os sacramentos como realizações concretas dela.',
-          D: 'Defendeu que o elemento carismático é parte permanente da Igreja, ao lado da instituição.',
-          E: 'Acolheu a exegese histórico-crítica e partiu da experiência humana para falar de Deus.'
-        },
+      { id: 'rahner', name: 'Karl Rahner', short: 'Rahner', dates: '1904–1984', vector: [80, 75, 90, 45, 60],
+        notes: { A: 'Trabalhou dentro do Magistério, reinterpretando a tradição.', G: 'Deus oferece a graça a todos, que podem acolhê-la ou recusá-la.', S: 'Via a Igreja como sacramento fundamental.', D: 'Tinha o carisma como parte permanente da Igreja.', E: 'Acolheu a exegese histórico-crítica.' },
         work: { title: 'Curso Fundamental da Fé', year: '1976' } },
-      { id: 'palamas', name: 'Gregório Palamas', short: 'Palamas', dates: '1296–1359', label: 'Monge do Monte Athos e arcebispo de Tessalônica',
-        vector: [85, 85, 95, 70, 15],
-        notes: {
-          A: 'Apoiou seus argumentos na Escritura lida pelos Padres e na experiência dos santos; sínodos em Constantinopla confirmaram sua doutrina.',
-          G: 'Ensinou que o ser humano é chamado à divinização pela cooperação entre a graça de Deus e o esforço humano.',
-          S: 'Via na Eucaristia a união real com o corpo de Cristo e o caminho ordinário da divinização.',
-          D: 'Defendeu que quem ora pode experimentar diretamente a luz divina, a mesma vista no monte Tabor.',
-          E: 'Leu a Escritura de forma tradicional e espiritual, muito antes das perguntas da crítica moderna.'
-        },
+      { id: 'palamas', name: 'Gregório Palamas', short: 'Palamas', dates: '1296–1359', vector: [85, 85, 95, 70, 15],
+        notes: { A: 'Apoiava-se nos Padres e na experiência dos santos.', G: 'Ensinou a divinização pela cooperação entre graça e esforço.', S: 'Via na Eucaristia a união real com Cristo.', D: 'Defendia que quem ora pode ver a luz divina.', E: 'Lia a Escritura de modo tradicional e espiritual.' },
         work: { title: 'Tríades em Defesa dos Santos Hesicastas', year: 'c. 1338' } },
-      { id: 'ware', name: 'Kallistos Ware', short: 'Ware', dates: '1934–2022', label: 'Bispo ortodoxo e professor em Oxford',
-        vector: [85, 85, 95, 50, 35],
-        notes: {
-          A: 'Apresentou a Tradição como a vida do Espírito Santo na Igreja, dentro da qual a Escritura é lida.',
-          G: 'Explicou a salvação como cooperação entre Deus e o ser humano, rumo à divinização.',
-          S: 'Descreveu os sacramentos, que os ortodoxos chamam de mistérios, como atos em que Deus de fato concede a graça.',
-          D: 'Valorizou os dons dos santos e dos anciãos espirituais, guias reconhecidos por seu discernimento.',
-          E: 'Dialogou com a erudição bíblica moderna sem abandonar a leitura dos Padres.'
-        },
+      { id: 'ware', name: 'Kallistos Ware', short: 'Ware', dates: '1934–2022', vector: [85, 85, 95, 50, 35],
+        notes: { A: 'Via a Tradição como a vida do Espírito na Igreja.', G: 'Explicava a salvação como cooperação rumo à divinização.', S: 'Via os sacramentos como atos reais de graça.', D: 'Valorizava os dons dos santos e dos anciãos.', E: 'Dialogou com a erudição moderna sem largar os Padres.' },
         work: { title: 'The Orthodox Church', year: '1963' } },
-      { id: 'lutero', name: 'Martinho Lutero', short: 'Lutero', dates: '1483–1546', label: 'Reformador alemão',
-        vector: [15, 5, 85, 20, 20],
-        notes: {
-          A: 'Na Dieta de Worms, recusou retratar-se sem ser convencido pela Escritura e por razões claras, pois papas e concílios podiam errar.',
-          G: 'Em Da Vontade Cativa (1525), negou que a vontade humana possa contribuir para a salvação.',
-          S: 'Defendeu a presença real do corpo de Cristo na Ceia contra Zwinglio, no Colóquio de Marburgo (1529).',
-          D: 'Desconfiava de quem alegava revelações diretas do Espírito, a quem chamava de exaltados.',
-          E: 'Tinha a Escritura como Palavra de Deus, mas questionou o peso de livros como Tiago, medindo-os pelo quanto anunciam Cristo.'
-        },
+      { id: 'lutero', name: 'Martinho Lutero', short: 'Lutero', dates: '1483–1546', vector: [15, 5, 85, 20, 20],
+        notes: { A: 'Só a Escritura e razões claras o convenciam; concílios erram.', G: 'Negou que a vontade humana contribua para a salvação.', S: 'Defendeu a presença real de Cristo na Ceia.', D: 'Desconfiava de quem alegava revelações diretas.', E: 'Questionou o peso de livros como Tiago.' },
         work: { title: 'Da Liberdade Cristã', year: '1520' } },
-      { id: 'bonhoeffer', name: 'Dietrich Bonhoeffer', short: 'Bonhoeffer', dates: '1906–1945', label: 'Pastor luterano da Igreja Confessante',
-        vector: [25, 30, 65, 25, 50],
-        notes: {
-          A: 'Leu a Bíblia como palavra viva dirigida à comunidade e se manteve ligado às confissões luteranas.',
-          G: 'Criticou a graça que perdoa sem chamar à obediência; para ele, crer e seguir Cristo são inseparáveis.',
-          S: 'Em Vida em Comunhão (1939), deu lugar central à Ceia e à confissão mútua de pecados.',
-          D: 'Deu pouca atenção a dons extraordinários; seu foco era o discipulado concreto e a vida comunitária.',
-          E: 'Formado na teologia liberal de Berlim, aceitou a crítica histórica, mas buscou ouvir na Bíblia a Palavra de Deus.'
-        },
+      { id: 'bonhoeffer', name: 'Dietrich Bonhoeffer', short: 'Bonhoeffer', dates: '1906–1945', vector: [25, 30, 65, 25, 50],
+        notes: { A: 'Leu a Bíblia como palavra viva para a comunidade.', G: 'Rejeitou a graça que perdoa sem chamar à obediência.', S: 'Deu lugar central à Ceia e à confissão.', D: 'Pouco tratou de dons extraordinários.', E: 'Aceitou a crítica histórica sem deixar de ouvir a Palavra.' },
         work: { title: 'Discipulado', year: '1937' } },
-      { id: 'calvino', name: 'João Calvino', short: 'Calvino', dates: '1509–1564', label: 'Reformador de Genebra',
-        vector: [15, 0, 55, 10, 10],
-        notes: {
-          A: 'Sustentou que a Escritura se confirma pelo testemunho interior do Espírito, e não pela autoridade da Igreja.',
-          G: 'Ensinou a dupla predestinação: desde a eternidade, Deus decreta quem será salvo e quem não.',
-          S: 'Afirmou que na Ceia o fiel recebe realmente Cristo pelo Espírito, rejeitando tanto a transubstanciação quanto o mero símbolo.',
-          D: 'Considerava que dons como o de cura serviram para confirmar o Evangelho no início e não continuam.',
-          E: 'Leu a Escritura como inteiramente confiável, explicando passagens difíceis pela ideia de que Deus se adapta à capacidade humana.'
-        },
-        work: { title: 'Institutas da Religião Cristã', year: 'edição final de 1559' } },
-      { id: 'grudem', name: 'Wayne Grudem', short: 'Grudem', dates: 'n. 1948', label: 'Teólogo batista reformado e continuísta',
-        vector: [5, 10, 20, 80, 5],
-        notes: {
-          A: 'Defende a suficiência da Escritura: ela contém tudo o que é necessário para a fé e a vida cristã.',
-          G: 'Sustenta a eleição incondicional e a perseverança dos verdadeiros crentes.',
-          S: 'Batista, vê batismo e Ceia como ordenanças para quem crê, pelas quais Cristo abençoa mediante a fé, sem efeito automático.',
-          D: 'Defende que todos os dons, incluindo profecia e línguas, continuam hoje, com a profecia sempre sujeita à Escritura.',
-          E: 'É um dos principais defensores da inerrância bíblica entre os evangélicos.'
-        },
+      { id: 'calvino', name: 'João Calvino', short: 'Calvino', dates: '1509–1564', vector: [15, 0, 55, 10, 10],
+        notes: { A: 'O Espírito, não a Igreja, confirma a Escritura.', G: 'Ensinou a dupla predestinação.', S: 'Cristo é recebido na Ceia pelo Espírito, não no pão.', D: 'Considerava que dons como a cura cessaram.', E: 'Tinha a Escritura como inteiramente confiável.' },
+        work: { title: 'Institutas da Religião Cristã', year: '1559' } },
+      { id: 'grudem', name: 'Wayne Grudem', short: 'Grudem', dates: 'n. 1948', vector: [5, 10, 20, 80, 5],
+        notes: { A: 'Defende que a Escritura basta para a fé e a vida.', G: 'Defende eleição incondicional e perseverança dos santos.', S: 'Vê batismo e Ceia como ordenanças sem efeito automático.', D: 'Defende que profecia e línguas continuam hoje.', E: 'É um dos maiores defensores da inerrância.' },
         work: { title: 'Teologia Sistemática', year: '1994' } },
-      { id: 'spurgeon', name: 'Charles Spurgeon', short: 'Spurgeon', dates: '1834–1892', label: 'Pregador batista reformado',
-        vector: [5, 10, 20, 20, 0],
-        notes: {
-          A: 'Deixou a União Batista em 1887 por ver nela concessões quanto à autoridade da Bíblia.',
-          G: 'Calvinista declarado, pregava a graça soberana e, ao mesmo tempo, apelava a todos que cressem.',
-          S: 'Pregou contra a regeneração batismal (1864), embora celebrasse a Ceia toda semana como comunhão com Cristo.',
-          D: 'Concentrou-se na pregação e na conversão; não ensinou a continuidade de dons como línguas e profecia.',
-          E: 'Defendeu a Bíblia como inteiramente verdadeira contra a crítica bíblica de sua época.'
-        },
+      { id: 'spurgeon', name: 'Charles Spurgeon', short: 'Spurgeon', dates: '1834–1892', vector: [5, 10, 20, 20, 0],
+        notes: { A: 'Rompeu com sua união batista em defesa da Bíblia.', G: 'Calvinista, pregava a graça soberana.', S: 'Pregou contra a ideia de que o batismo regenera.', D: 'Não ensinou a continuidade de línguas e profecia.', E: 'Defendia a Bíblia como inteiramente verdadeira.' },
         work: { title: 'All of Grace', year: '1886' } },
-      { id: 'graham', name: 'Billy Graham', short: 'Graham', dates: '1918–2018', label: 'Evangelista batista',
-        vector: [5, 60, 5, 40, 5],
-        notes: {
-          A: 'Fundamentava a pregação inteiramente na Bíblia, sem apelo a tradições ou hierarquias eclesiásticas.',
-          G: 'Convidava cada ouvinte a uma decisão pessoal por Cristo e ensinava a segurança da salvação de quem crê.',
-          S: 'Batista, via batismo e Ceia como atos de obediência e testemunho.',
-          D: 'Ensinava que o batismo no Espírito ocorre na conversão e via as línguas como um dom entre outros, não como sinal obrigatório.',
-          E: 'Em 1949, diante de dúvidas, decidiu aceitar pela fé a Bíblia inteira como Palavra de Deus.'
-        },
+      { id: 'graham', name: 'Billy Graham', short: 'Graham', dates: '1918–2018', vector: [5, 60, 5, 40, 5],
+        notes: { A: 'Pregava apoiado só na Bíblia.', G: 'Chamava cada pessoa a uma decisão livre por Cristo.', S: 'Via batismo e Ceia como atos de obediência.', D: 'Via as línguas como um dom entre outros.', E: 'Decidiu aceitar a Bíblia inteira pela fé.' },
         work: { title: 'Paz com Deus', year: '1953' } },
-      { id: 'wesley', name: 'John Wesley', short: 'Wesley', dates: '1703–1791', label: 'Clérigo anglicano, fundador do metodismo',
-        vector: [35, 80, 70, 55, 10],
-        notes: {
-          A: 'Chamava a Bíblia de regra suprema, mas a lia junto com os Padres antigos, a razão e a experiência cristã.',
-          G: 'Ensinou que Deus dá a todos uma graça que precede a fé e torna possível aceitá-lo ou rejeitá-lo.',
-          S: 'No sermão sobre o dever da comunhão constante, insistiu em receber a Ceia tão frequentemente quanto possível.',
-          D: 'Atribuiu a raridade dos dons extraordinários ao esfriamento do amor entre os cristãos, não a uma decisão de Deus.',
-          E: 'Considerava a Bíblia isenta de erro e dizia que um único erro poria em dúvida sua origem divina.'
-        },
+      { id: 'wesley', name: 'John Wesley', short: 'Wesley', dates: '1703–1791', vector: [35, 80, 70, 55, 10],
+        notes: { A: 'Lia a Bíblia com os Padres, a razão e a experiência.', G: 'Ensinou uma graça que capacita todos a aceitar ou recusar.', S: 'Pedia que se comungasse o mais frequentemente possível.', D: 'Atribuiu a raridade dos dons ao esfriamento do amor.', E: 'Tinha a Bíblia como isenta de erro.' },
         work: { title: 'A Plain Account of Christian Perfection', year: '1766' } },
-      { id: 'arminio', name: 'Jacó Armínio', short: 'Armínio', dates: '1560–1609', label: 'Pastor e professor reformado holandês',
-        vector: [15, 75, 45, 15, 5],
-        notes: {
-          A: 'Defendeu que as confissões da Igreja deveriam poder ser revistas à luz da Escritura.',
-          G: 'Ensinou que a graça precede toda boa ação, mas pode ser resistida, e que Deus elege os que prevê que crerão.',
-          S: 'Manteve a visão reformada dos sacramentos como sinais e selos da promessa de Deus.',
-          D: 'Seu debate foi sobre graça e predestinação; não defendeu a continuidade de dons extraordinários.',
-          E: 'Leitura anterior à crítica moderna, com a Escritura como regra infalível de fé.'
-        },
+      { id: 'arminio', name: 'Jacó Armínio', short: 'Armínio', dates: '1560–1609', vector: [15, 75, 45, 15, 5],
+        notes: { A: 'Queria as confissões revisáveis pela Escritura.', G: 'Ensinou uma graça que precede a fé e pode ser resistida.', S: 'Via os sacramentos como sinais e selos da promessa.', D: 'Não defendeu a continuidade de dons extraordinários.', E: 'Tinha a Escritura como regra infalível.' },
         work: { title: 'Declaração de Sentimentos', year: '1608' } },
-      { id: 'fee', name: 'Gordon Fee', short: 'Fee', dates: '1934–2022', label: 'Exegeta pentecostal do Novo Testamento',
-        vector: [10, 70, 25, 90, 30],
-        notes: {
-          A: 'Tinha a Escritura como autoridade final, lida com rigor histórico e literário.',
-          G: 'Ministro de uma denominação pentecostal de tradição arminiana, descreveu a salvação como vida transformada pelo Espírito.',
-          S: 'Como pentecostal, não pôs nos ritos o centro da graça; o foco é a presença atuante do Espírito.',
-          D: 'Defendeu que a presença ativa do Espírito e de seus dons é central na vida cristã, mas questionou que línguas sejam sinal obrigatório.',
-          E: 'Crítico textual, aplicou métodos históricos à Bíblia sem abandonar sua autoridade.'
-        },
-        work: { title: 'Entendes o que Lês?', year: '1981', tip: 'escrito com Douglas Stuart' } },
-      { id: 'horton', name: 'Stanley Horton', short: 'Horton', dates: '1916–2014', label: 'Teólogo pentecostal',
-        vector: [5, 80, 10, 100, 5],
-        notes: {
-          A: 'Teólogo das Assembleias de Deus, tinha a Escritura como única regra de fé.',
-          G: 'Seguiu a posição arminiana de sua denominação, que admite a possibilidade de perder a salvação.',
-          S: 'Entendia batismo e Ceia como ordenanças de obediência e memória.',
-          D: 'Defendeu o batismo no Espírito como experiência distinta da conversão, tendo as línguas como sinal inicial.',
-          E: 'Defendeu a inerrância bíblica.'
-        },
+      { id: 'fee', name: 'Gordon Fee', short: 'Fee', dates: '1934–2022', vector: [10, 70, 25, 90, 30],
+        notes: { A: 'Tinha a Escritura como autoridade final.', G: 'Via a salvação como vida transformada pelo Espírito.', S: 'Pôs a graça na ação do Espírito, mais que nos ritos.', D: 'Defendeu dons atuais, sem línguas como sinal obrigatório.', E: 'Aplicou métodos históricos sem largar a autoridade bíblica.' },
+        work: { title: 'Entendes o que Lês?', year: '1981' } },
+      { id: 'horton', name: 'Stanley Horton', short: 'Horton', dates: '1916–2014', vector: [5, 80, 10, 100, 5],
+        notes: { A: 'Tinha a Escritura como única regra de fé.', G: 'Admitia que o crente pode perder a salvação.', S: 'Via batismo e Ceia como ordenanças de memória.', D: 'Defendia o batismo no Espírito com sinal de línguas.', E: 'Defendia a inerrância bíblica.' },
         work: { title: 'What the Bible Says About the Holy Spirit', year: '1976' } },
-      { id: 'schleiermacher', name: 'Friedrich Schleiermacher', short: 'Schleiermacher', dates: '1768–1834', label: 'Teólogo reformado alemão, pai da teologia liberal',
-        vector: [35, 25, 40, 15, 90],
-        notes: {
-          A: 'Baseou a teologia na consciência religiosa da comunidade cristã, e não numa autoridade externa.',
-          G: 'Manteve a doutrina reformada da eleição, mas a estendeu a todos, com a esperança de uma restauração universal.',
-          S: 'Viu batismo e Ceia como ações da comunidade que mantêm viva a comunhão com Cristo.',
-          D: 'Reinterpretou os milagres de modo compatível com a ordem natural.',
-          E: 'Leu a Bíblia como expressão da fé das primeiras comunidades cristãs.'
-        },
+      { id: 'schleiermacher', name: 'Friedrich Schleiermacher', short: 'Schleiermacher', dates: '1768–1834', vector: [35, 25, 40, 15, 90],
+        notes: { A: 'Partiu da consciência religiosa, não de autoridade externa.', G: 'Estendeu a eleição a todos, esperando a restauração universal.', S: 'Via a Ceia como ação que mantém a comunhão com Cristo.', D: 'Reinterpretou os milagres dentro da ordem natural.', E: 'Leu a Bíblia como expressão da fé das primeiras comunidades.' },
         work: { title: 'Sobre a Religião', year: '1799' } },
-      { id: 'tillich', name: 'Paul Tillich', short: 'Tillich', dates: '1886–1965', label: 'Teólogo luterano teuto-americano',
-        vector: [40, 40, 55, 20, 95],
-        notes: {
-          A: 'Defendeu o princípio protestante, que critica toda autoridade absoluta, ao lado da riqueza simbólica da tradição.',
-          G: 'Entendeu a graça como aceitação: o ser humano é aceito apesar de tudo e precisa apenas aceitar que é aceito.',
-          S: 'Via símbolos e sacramentos como participantes da realidade que apontam, e não meros sinais.',
-          D: 'Rejeitou leituras sobrenaturalistas dos milagres, preferindo falar de eventos que revelam o sagrado.',
-          E: 'Tratou os relatos bíblicos como símbolos e mitos a interpretar, não como fatos literais.'
-        },
+      { id: 'tillich', name: 'Paul Tillich', short: 'Tillich', dates: '1886–1965', vector: [40, 40, 55, 20, 95],
+        notes: { A: 'Criticava toda autoridade absoluta, valorizando os símbolos.', G: 'Para ele, graça é aceitar que se é aceito.', S: 'Via os sacramentos como participação no que simbolizam.', D: 'Rejeitava leituras sobrenaturalistas dos milagres.', E: 'Lia os relatos bíblicos como símbolos e mitos.' },
         work: { title: 'Dinâmica da Fé', year: '1957' } },
-      { id: 'bultmann', name: 'Rudolf Bultmann', short: 'Bultmann', dates: '1884–1976', label: 'Exegeta luterano alemão',
-        vector: [20, 30, 25, 5, 100],
-        notes: {
-          A: 'Centrou a teologia no anúncio do Evangelho que chama à decisão, mais do que na tradição da Igreja.',
-          G: 'Entendeu a fé como decisão pessoal diante da pregação, recebida como dom e não como mérito.',
-          S: 'Atribuiu parte da linguagem sacramental do Novo Testamento à influência das religiões de mistério.',
-          D: 'Propôs desmitologizar o Novo Testamento, lendo milagres e espíritos como linguagem de uma visão de mundo superada.',
-          E: 'Aplicou a crítica das formas aos Evangelhos e considerava que pouco se pode saber com segurança sobre o Jesus histórico.'
-        },
+      { id: 'bultmann', name: 'Rudolf Bultmann', short: 'Bultmann', dates: '1884–1976', vector: [20, 30, 25, 5, 100],
+        notes: { A: 'Centrou a fé no anúncio do Evangelho, não na tradição.', G: 'Via a fé como decisão recebida como dom.', S: 'Ligou parte da linguagem sacramental às religiões de mistério.', D: 'Propôs desmitologizar milagres e espíritos.', E: 'Duvidava do que se pode saber sobre o Jesus histórico.' },
         work: { title: 'Jesus Cristo e Mitologia', year: '1958' } },
-      { id: 'barth', name: 'Karl Barth', short: 'Barth', dates: '1886–1968', label: 'Teólogo reformado suíço',
-        vector: [20, 10, 15, 20, 60],
-        notes: {
-          A: 'Pôs a Palavra de Deus acima da Igreja e foi o principal redator da Declaração de Barmen (1934).',
-          G: 'Reformulou a predestinação: em Cristo, Deus escolheu toda a humanidade e tomou sobre si a rejeição.',
-          S: 'No fim da vida, negou que o batismo seja sacramento e criticou o batismo de crianças.',
-          D: 'Desconfiava de toda religião fundada na experiência humana, inclusive em experiências extraordinárias.',
-          E: 'Aceitou a crítica histórica e via a Bíblia como testemunho humano, falível, pelo qual Deus fala.'
-        },
+      { id: 'barth', name: 'Karl Barth', short: 'Barth', dates: '1886–1968', vector: [20, 10, 15, 20, 60],
+        notes: { A: 'Pôs a Palavra de Deus acima da Igreja.', G: 'Em Cristo, Deus escolheu toda a humanidade.', S: 'Negou que o batismo seja sacramento.', D: 'Desconfiava de religião baseada em experiência.', E: 'Via a Bíblia como testemunho humano e falível.' },
         work: { title: 'Introdução à Teologia Evangélica', year: '1962' } },
-      { id: 'lewis', name: 'C. S. Lewis', short: 'Lewis', dates: '1898–1963', label: 'Escritor e apologista anglicano',
-        vector: [45, 70, 60, 40, 45],
-        notes: {
-          A: 'Defendeu o núcleo de fé comum aos cristãos de todas as épocas e recomendava ler os autores antigos.',
-          G: 'Enfatizou a liberdade humana: em O Grande Abismo (1945), os perdidos são os que preferem a si mesmos a Deus até o fim.',
-          S: 'Comungante anglicano, tratava a Ceia como encontro real com Cristo, embora se recusasse a explicar como.',
-          D: 'Em Milagres (1947), defendeu que milagres são possíveis e coerentes com a fé, sem tratar de dons como línguas.',
-          E: 'Não era inerrantista: admitia que partes do Antigo Testamento tivessem caráter de mito ou lenda, sem perder a inspiração.'
-        },
+      { id: 'lewis', name: 'C. S. Lewis', short: 'Lewis', dates: '1898–1963', vector: [45, 70, 60, 40, 45],
+        notes: { A: 'Defendia a fé comum aos cristãos de todas as épocas.', G: 'Enfatizou a liberdade humana diante de Deus.', S: 'Via a Ceia como encontro real com Cristo.', D: 'Defendeu que milagres são possíveis.', E: 'Admitia mito e lenda em partes do Antigo Testamento.' },
         work: { title: 'Cristianismo Puro e Simples', year: '1952' } }
     ],
-
-    // Uma pergunta de desempate por par de tradições (28 pares).
+    // Uma pergunta de desempate por par (28 pares).
     tiebreakers: [
-      { pair: ['cat', 'ort'], cat: 'Para manter a unidade, a Igreja precisa de um líder visível na terra com autoridade sobre todas as comunidades.', ort: 'A unidade da Igreja se mantém pela comunhão entre bispos iguais e pela fé recebida dos antigos, sem um chefe acima de todos.' },
-      { pair: ['cat', 'lut'], cat: 'Somos justificados por uma graça que nos transforma por dentro e cresce com as boas obras feitas nela.', lut: 'Somos justificados somente pela fé: Deus nos declara justos por causa de Cristo, e as boas obras são fruto disso, não parte disso.' },
-      { pair: ['cat', 'ref'], cat: 'É bom pedir que os santos que já estão com Deus orem por nós.', ref: 'Devemos orar somente a Deus; pedir a intercessão de santos falecidos não tem base na Bíblia.' },
-      { pair: ['cat', 'wes'], cat: 'Maria, mãe de Jesus, merece orações e uma devoção especial.', wes: 'Maria é um exemplo de fé a ser respeitado, mas não deve receber orações nem devoção especial.' },
-      { pair: ['cat', 'bat'], cat: 'Bebês devem ser batizados, porque o batismo lhes dá a graça antes mesmo de poderem crer.', bat: 'Só deve ser batizado quem já tem idade para crer e professar a fé por conta própria.' },
-      { pair: ['cat', 'pen'], cat: 'Confessar os pecados a um sacerdote, que anuncia o perdão em nome de Cristo, é um caminho dado por Deus.', pen: 'Basta confessar os pecados diretamente a Deus; nenhum intermediário humano é necessário para o perdão.' },
-      { pair: ['cat', 'lib'], cat: 'Os dogmas definidos pela Igreja são verdadeiros para sempre e não podem ser revistos.', lib: 'As doutrinas são formulações históricas que podem e devem ser revistas à luz do conhecimento atual.' },
-      { pair: ['ort', 'lut'], ort: 'Venerar imagens sagradas é uma forma legítima de honrar Cristo e os santos.', lut: 'Imagens podem ensinar e enfeitar, mas não devem ser veneradas; o culto se concentra na Palavra e na Ceia.' },
-      { pair: ['ort', 'ref'], ort: 'O objetivo da salvação é participar da própria vida de Deus, sendo transformado pouco a pouco à semelhança dele.', ref: 'O centro da salvação é o perdão: Deus declara o pecador justo por causa de Cristo, de uma vez por todas.' },
-      { pair: ['ort', 'wes'], ort: 'A fé deve ser vivida como foi recebida dos antigos, mudando o mínimo possível na liturgia e na doutrina.', wes: 'A Igreja pode renovar livremente seus cultos e sua organização, desde que se mantenha fiel à Bíblia.' },
-      { pair: ['ort', 'bat'], ort: 'Cada comunidade deve estar ligada a bispos que sucedem os apóstolos numa linha contínua.', bat: 'Cada igreja local é autônoma e escolhe seus próprios líderes, sem hierarquia acima dela.' },
-      { pair: ['ort', 'pen'], ort: 'A vida no Espírito se cultiva sobretudo pela oração silenciosa, pela liturgia e pelo jejum, ao longo dos anos.', pen: 'A vida no Espírito se manifesta em experiências intensas e visíveis, como falar em línguas e profetizar.' },
-      { pair: ['ort', 'lib'], ort: 'Os credos dos primeiros concílios expressam a fé verdadeira de modo definitivo.', lib: 'Os credos antigos refletem a linguagem de sua época e podem ser reinterpretados com liberdade.' },
-      { pair: ['lut', 'ref'], lut: 'Na Ceia, o corpo de Cristo está presente no pão, e mesmo quem comunga sem fé o recebe, para seu juízo.', ref: 'Na Ceia, Cristo é recebido espiritualmente pela fé; quem não crê recebe apenas pão.' },
-      { pair: ['lut', 'wes'], lut: 'Por si mesma, a vontade humana não consegue nem sequer aceitar a Deus; até o crer é obra dele em nós.', wes: 'Deus dá a todos graça suficiente para que cada um possa escolher livremente aceitá-lo ou rejeitá-lo.' },
+      { pair: ['cat', 'ort'], cat: 'A Igreja precisa de um líder visível com autoridade sobre todas as comunidades.', ort: 'A unidade vem da comunhão entre bispos iguais, sem um chefe acima de todos.' },
+      { pair: ['cat', 'lut'], cat: 'Somos justificados por uma graça que nos transforma e cresce com as boas obras.', lut: 'Somos justificados só pela fé; as boas obras são fruto, não parte disso.' },
+      { pair: ['cat', 'ref'], cat: 'É bom pedir que os santos que estão com Deus orem por nós.', ref: 'Devemos orar só a Deus, sem pedir a intercessão de santos falecidos.' },
+      { pair: ['cat', 'wes'], cat: 'Maria, mãe de Jesus, merece orações e uma devoção especial.', wes: 'Maria é exemplo de fé, mas não deve receber orações nem devoção especial.' },
+      { pair: ['cat', 'bat'], cat: 'Bebês devem ser batizados, pois o batismo lhes dá a graça.', bat: 'Só deve ser batizado quem já pode crer e professar a fé.' },
+      { pair: ['cat', 'pen'], cat: 'Confessar os pecados a um sacerdote, que anuncia o perdão, é caminho dado por Deus.', pen: 'Basta confessar os pecados diretamente a Deus, sem intermediário humano.' },
+      { pair: ['cat', 'lib'], cat: 'Os dogmas definidos pela Igreja são verdadeiros para sempre e não podem ser revistos.', lib: 'As doutrinas são formulações históricas que podem ser revistas à luz do conhecimento atual.' },
+      { pair: ['ort', 'lut'], ort: 'Venerar imagens sagradas é um modo legítimo de honrar Cristo e os santos.', lut: 'Imagens podem ensinar, mas não devem ser veneradas; o culto gira em torno da Palavra.' },
+      { pair: ['ort', 'ref'], ort: 'Salvação é participar da vida de Deus, sendo transformado pouco a pouco.', ref: 'O centro da salvação é o perdão: Deus declara o pecador justo, de uma vez.' },
+      { pair: ['ort', 'wes'], ort: 'A fé deve ser vivida como foi recebida, mudando o mínimo possível.', wes: 'A Igreja pode renovar cultos e organização, desde que fiel à Bíblia.' },
+      { pair: ['ort', 'bat'], ort: 'Cada comunidade deve estar ligada a bispos que sucedem os apóstolos.', bat: 'Cada igreja local é autônoma e escolhe seus líderes, sem hierarquia acima.' },
+      { pair: ['ort', 'pen'], ort: 'A vida no Espírito se cultiva com oração silenciosa, liturgia e jejum.', pen: 'A vida no Espírito se mostra em experiências visíveis, como línguas e profecia.' },
+      { pair: ['ort', 'lib'], ort: 'Os credos dos primeiros concílios expressam a fé verdadeira de modo definitivo.', lib: 'Os credos antigos refletem sua época e podem ser reinterpretados com liberdade.' },
+      { pair: ['lut', 'ref'], lut: 'Na Ceia, o corpo de Cristo está no pão, mesmo para quem não crê.', ref: 'Na Ceia, Cristo é recebido pela fé; quem não crê recebe só pão.' },
+      { pair: ['lut', 'wes'], lut: 'Sozinha, a vontade humana não consegue aceitar a Deus; até o crer é obra dele.', wes: 'Deus dá a todos graça suficiente para escolher livremente aceitá-lo ou rejeitá-lo.' },
       { pair: ['lut', 'bat'], lut: 'O batismo realmente salva, porque nele Deus age e perdoa, mesmo numa criança.', bat: 'O batismo é o testemunho público de quem já foi salvo pela fé.' },
-      { pair: ['lut', 'pen'], lut: 'O Espírito Santo age principalmente pela pregação da Palavra e pelos sacramentos, não por manifestações extraordinárias.', pen: 'Todo cristão deve buscar o batismo no Espírito, uma experiência posterior à conversão, acompanhada de dons visíveis.' },
-      { pair: ['lut', 'lib'], lut: 'A ressurreição de Jesus foi um fato histórico: o túmulo estava vazio.', lib: 'A ressurreição expressa uma verdade espiritual sobre a vitória da vida; ela não depende de o túmulo ter ficado vazio.' },
-      { pair: ['ref', 'wes'], ref: 'Deus escolheu desde a eternidade quem seria salvo, e nenhum dos escolhidos se perderá.', wes: 'Deus quer salvar a todos, e cada pessoa pode resistir à sua graça até o fim.' },
-      { pair: ['ref', 'bat'], ref: 'Filhos de cristãos pertencem à aliança de Deus e, por isso, devem ser batizados ainda bebês.', bat: 'O batismo é só para quem professa a fé; filhos de crentes devem esperar a própria decisão.' },
-      { pair: ['ref', 'pen'], ref: 'Os dons de línguas, profecia e cura tiveram um papel no início da Igreja e não continuam hoje como antes.', pen: 'Os dons de línguas, profecia e cura são para hoje, e a igreja deve buscá-los.' },
-      { pair: ['ref', 'lib'], ref: 'Jesus morreu em nosso lugar, recebendo o castigo que nós merecíamos.', lib: 'A morte de Jesus revela o amor de Deus e denuncia a violência humana; não foi um castigo que Deus precisasse aplicar.' },
-      { pair: ['wes', 'bat'], wes: 'Uma pessoa verdadeiramente convertida pode, por escolhas persistentes, abandonar a fé e perder a salvação.', bat: 'Quem foi verdadeiramente salvo nunca perderá a salvação, aconteça o que acontecer.' },
-      { pair: ['wes', 'pen'], wes: 'O sinal principal da ação do Espírito é uma vida santa e amorosa, mais do que dons extraordinários.', pen: 'Falar em línguas é o sinal inicial de que alguém foi batizado no Espírito Santo.' },
+      { pair: ['lut', 'pen'], lut: 'O Espírito age sobretudo pela pregação e pelos sacramentos, não por manifestações extraordinárias.', pen: 'Todo cristão deve buscar o batismo no Espírito, com dons visíveis, depois da conversão.' },
+      { pair: ['lut', 'lib'], lut: 'A ressurreição de Jesus foi um fato histórico: o túmulo estava vazio.', lib: 'A ressurreição é uma verdade espiritual; não depende de o túmulo estar vazio.' },
+      { pair: ['ref', 'wes'], ref: 'Deus escolheu desde a eternidade quem seria salvo, e nenhum escolhido se perderá.', wes: 'Deus quer salvar a todos, e cada pessoa pode resistir à sua graça.' },
+      { pair: ['ref', 'bat'], ref: 'Filhos de cristãos pertencem à aliança e devem ser batizados ainda bebês.', bat: 'O batismo é só para quem professa a fé; os filhos devem esperar.' },
+      { pair: ['ref', 'pen'], ref: 'Línguas, profecia e cura marcaram o início da Igreja e não continuam como antes.', pen: 'Línguas, profecia e cura são para hoje, e a igreja deve buscá-las.' },
+      { pair: ['ref', 'lib'], ref: 'Jesus morreu em nosso lugar, recebendo o castigo que merecíamos.', lib: 'A morte de Jesus revela o amor de Deus; não foi um castigo necessário.' },
+      { pair: ['wes', 'bat'], wes: 'Um convertido pode, por escolhas persistentes, abandonar a fé e perder a salvação.', bat: 'Quem foi salvo de verdade nunca perderá a salvação, aconteça o que acontecer.' },
+      { pair: ['wes', 'pen'], wes: 'O principal sinal do Espírito é uma vida santa e amorosa, mais que dons extraordinários.', pen: 'Falar em línguas é o sinal inicial do batismo no Espírito Santo.' },
       { pair: ['wes', 'lib'], wes: 'Jesus nasceu de uma virgem, por ação direta do Espírito Santo.', lib: 'O nascimento virginal de Jesus é uma narrativa simbólica, não um fato biológico.' },
-      { pair: ['bat', 'pen'], bat: 'Uma igreja saudável se concentra no ensino da Bíblia e na evangelização, sem buscar línguas ou profecias no culto.', pen: 'Uma igreja saudável busca ativamente línguas, profecias e curas em seus cultos.' },
-      { pair: ['bat', 'lib'], bat: 'Só é salvo quem crê pessoalmente em Jesus Cristo.', lib: 'Deus pode salvar pessoas de outras religiões, ou sem religião, por caminhos que não conhecemos.' },
-      { pair: ['pen', 'lib'], pen: 'Deus continua realizando curas milagrosas hoje, em resposta à oração.', lib: 'Os relatos de milagres expressam a fé de quem os viveu; não precisamos esperar intervenções sobrenaturais.' }
-    ]
+      { pair: ['bat', 'pen'], bat: 'Uma igreja saudável foca no ensino e na evangelização, sem buscar línguas ou profecias.', pen: 'Uma igreja saudável busca ativamente línguas, profecias e curas nos cultos.' },
+      { pair: ['bat', 'lib'], bat: 'Só é salvo quem crê pessoalmente em Jesus Cristo.', lib: 'Deus pode salvar pessoas de outras religiões, ou sem religião.' },
+      { pair: ['pen', 'lib'], pen: 'Deus continua realizando curas milagrosas hoje, em resposta à oração.', lib: 'Relatos de milagres expressam fé; não precisamos esperar intervenções sobrenaturais.' }
+    ],
+    photos: {} /*@PHOTOS@*/
   });
 })();
 </script>
 
 <!-- =====================================================================
-     LÓGICA: cálculo (puro) e interface. Lê apenas window.QUIZ_CONFIG.
+     LÓGICA: cálculo (inalterado desde a versão 1) e interface.
      ===================================================================== -->
 <script>
 (function () {
@@ -797,8 +452,7 @@ window.QUIZ_CONFIG = (function () {
   var SCALE_LABEL = {}; C.scale.forEach(function (s) { SCALE_LABEL[s.value] = s.label; });
 
   // ------------------------------------------------------------------
-  // Núcleo de cálculo: funções puras, sem DOM. Exposto para os testes.
-  // answers: { [idPergunta]: 0|25|50|75|100 | null ("não sei") | undefined (sem resposta) }
+  // Núcleo de cálculo: idêntico à versão 1 (o teste de regressão compara).
   // ------------------------------------------------------------------
   var Score = {
     itemScore: function (q, v) {
@@ -888,9 +542,8 @@ window.QUIZ_CONFIG = (function () {
   var nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
   var nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   function pct(a) { return nf0.format(Math.round(a * 100)) + '%'; }
-  // Norma do português: abaixo de 2, singular ("1,5 ponto").
-  function pts(x) { return nf1.format(x) + (Math.abs(x) < 2 ? ' ponto' : ' pontos'); }
   function n0(x) { return x === null ? '—' : nf0.format(Math.round(x)); }
+  function pts(x) { return nf1.format(x) + (Math.abs(x) < 2 ? ' ponto' : ' pontos'); }
   function $(id) { return document.getElementById(id); }
   function h(tag, props, children) {
     var n = document.createElement(tag);
@@ -909,11 +562,6 @@ window.QUIZ_CONFIG = (function () {
     if (parent) parent.appendChild(n);
     return n;
   }
-  function roman(n) {
-    var map = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']], out = '';
-    map.forEach(function (p) { while (n >= p[0]) { out += p[1]; n -= p[0]; } });
-    return out;
-  }
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
       var r = new Uint32Array(1); crypto.getRandomValues(r);
@@ -921,24 +569,27 @@ window.QUIZ_CONFIG = (function () {
     }
     return a;
   }
-  // Ordem aleatória em que duas afirmações seguidas nunca são do mesmo eixo.
   function makeOrder() {
     var ids = C.questions.map(function (q) { return q.id; });
     for (var attempt = 0; attempt < 500; attempt++) {
       var arr = shuffle(ids.slice());
-      var ok = arr.every(function (id, i) { return i === 0 || Q[id].dim !== Q[arr[i - 1]].dim; });
-      if (ok) return arr;
+      if (arr.every(function (id, i) { return i === 0 || Q[id].dim !== Q[arr[i - 1]].dim; })) return arr;
     }
     var byDim = DIMS.map(function (d) { return shuffle(ids.filter(function (id) { return Q[id].dim === d; })); });
     var out = []; for (var r = 0; r < 4; r++) shuffle(byDim.slice()).forEach(function (l) { out.push(l[r]); });
     return out;
   }
+  function initials(name) {
+    var parts = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(function (p) { return /^[A-ZÀ-Ý]/.test(p); });
+    return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  }
+  function photoOf(id) { return C.photos[id] || null; }
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // ------------------------------------------------------------------
   // Estado e navegação
   // ------------------------------------------------------------------
-  var state = { order: makeOrder(), idx: 0, answers: {}, result: null, busy: false };
+  var state = { order: makeOrder(), idx: 0, answers: {}, result: null, busy: false, screen: 'intro' };
   var screens = ['intro', 'quiz', 'tie', 'result'];
 
   function show(name, focusId) {
@@ -949,59 +600,43 @@ window.QUIZ_CONFIG = (function () {
     if (f) f.focus({ preventScroll: true });
   }
 
+  var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function buildOptions() {
-    var ul = $('q-options'); ul.textContent = '';
-    C.scale.forEach(function (opt) {
-      var b = h('button', { type: 'button', className: 'opt', 'aria-pressed': 'false', 'data-value': String(opt.value) }, [
-        h('span', { text: opt.label }), h('kbd', { className: 'opt__key', 'aria-hidden': 'true', text: opt.key })
-      ]);
+    var row = $('q-options'); row.textContent = '';
+    C.scale.forEach(function (opt, i) {
+      var b = h('button', { type: 'button', className: 'dot dot--' + (i + 1), 'aria-pressed': 'false', 'data-value': String(opt.value), 'aria-label': opt.label, 'aria-keyshortcuts': opt.key });
+      b.innerHTML = CHECK; // marcação estática, sem dados externos
       b.addEventListener('click', function () { answer(opt.value); });
-      ul.appendChild(h('li', null, [b]));
+      row.appendChild(b);
     });
-    var un = $('q-unsure'); un.textContent = '';
-    var bu = h('button', { type: 'button', className: 'opt opt--unsure', 'aria-pressed': 'false', 'data-value': 'null' }, [
-      h('span', { text: C.unsure.label }), h('kbd', { className: 'opt__key', 'aria-hidden': 'true', text: C.unsure.key })
-    ]);
-    bu.addEventListener('click', function () { answer(null); });
-    un.appendChild(h('li', null, [bu]));
+    $('q-unsure').addEventListener('click', function () { answer(null); });
   }
 
-  function answeredCount() {
-    return C.questions.filter(function (q) { return state.answers[q.id] !== undefined; }).length;
-  }
+  function answeredCount() { return C.questions.filter(function (q) { return state.answers[q.id] !== undefined; }).length; }
 
   function renderQuestion(focus) {
     var q = Q[state.order[state.idx]];
     var total = state.order.length;
     var text = $('q-text');
-    text.textContent = q.text;
-    text.setAttribute('data-qid', q.id);
-    $('q-roman').textContent = 'Afirmação ' + roman(state.idx + 1);
-    $('q-count').textContent = (state.idx + 1) + ' de ' + total;
+    if (text.getAttribute('data-qid') !== q.id) {
+      text.textContent = q.text;
+      text.setAttribute('data-qid', q.id);
+      if (!reducedMotion.matches) { text.style.animation = 'none'; void text.offsetWidth; text.style.animation = ''; }
+    }
+    $('q-count').textContent = (state.idx + 1) + '/' + total;
     var done = answeredCount();
     var bar = $('q-progress');
     bar.setAttribute('aria-valuenow', String(done));
-    bar.setAttribute('aria-valuetext', done + ' de ' + total + ' respondidas');
+    bar.setAttribute('aria-valuetext', 'Afirmação ' + (state.idx + 1) + ' de ' + total + '; ' + done + ' respondidas');
     bar.firstElementChild.style.width = (done / total * 100) + '%';
     var cur = state.answers[q.id];
-    document.querySelectorAll('#screen-quiz .opt').forEach(function (b) {
-      var v = b.getAttribute('data-value');
-      var pressed = cur !== undefined && (v === 'null' ? cur === null : Number(v) === cur);
-      b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    document.querySelectorAll('#q-options .dot').forEach(function (b) {
+      b.setAttribute('aria-pressed', cur !== undefined && cur !== null && Number(b.getAttribute('data-value')) === cur ? 'true' : 'false');
     });
-    $('btn-back').textContent = state.idx === 0 ? '‹ Início' : '‹ Voltar';
+    $('q-unsure').setAttribute('aria-pressed', cur === null ? 'true' : 'false');
+    $('btn-back').setAttribute('aria-label', state.idx === 0 ? 'Voltar ao início' : 'Voltar');
     $('btn-next').hidden = cur === undefined;
-    $('btn-next').textContent = state.idx === total - 1 ? 'Ver resultado ›' : 'Avançar ›';
     if (focus !== false) text.focus({ preventScroll: true });
-  }
-
-  function goTo(idx) {
-    var text = $('q-text');
-    state.idx = idx;
-    if (reducedMotion.matches) { renderQuestion(); return; }
-    state.busy = true;
-    text.classList.add('is-fading');
-    setTimeout(function () { renderQuestion(); text.classList.remove('is-fading'); state.busy = false; }, 140);
   }
 
   function answer(value) {
@@ -1010,32 +645,21 @@ window.QUIZ_CONFIG = (function () {
     state.answers[q.id] = value;
     renderQuestion(false);
     state.busy = true;
-    setTimeout(function () { state.busy = false; next(); }, reducedMotion.matches ? 120 : 260);
+    setTimeout(function () { state.busy = false; next(); }, reducedMotion.matches ? 120 : 220);
   }
-
   function next() {
     var q = Q[state.order[state.idx]];
     if (state.answers[q.id] === undefined) return;
-    if (state.idx < state.order.length - 1) goTo(state.idx + 1);
+    if (state.idx < state.order.length - 1) { state.idx++; renderQuestion(); }
     else finish();
   }
-
   function back() {
     if (state.busy) return;
     if (state.idx === 0) { show('intro', 'intro-title'); return; }
-    goTo(state.idx - 1);
+    state.idx--; renderQuestion();
   }
-
-  function start() {
-    state.idx = 0;
-    show('quiz');
-    renderQuestion();
-  }
-
-  function restart() {
-    state = { order: makeOrder(), idx: 0, answers: {}, result: null, busy: false, screen: state.screen };
-    start();
-  }
+  function start() { state.idx = 0; show('quiz'); renderQuestion(); }
+  function restart() { state = { order: makeOrder(), idx: 0, answers: {}, result: null, busy: false, screen: state.screen }; $('more').open = false; start(); }
 
   function finish() {
     var res = Score.evaluate(state.answers);
@@ -1052,48 +676,48 @@ window.QUIZ_CONFIG = (function () {
     var a = TRAD[res.tie.a], b = TRAD[res.tie.b];
     var tb = Score.tiebreakerFor(a.id, b.id);
     $('tie-title').textContent = a.name + ' e ' + b.name;
-    $('tie-text').textContent = 'Suas respostas deixaram as duas tradições praticamente empatadas: ' + pct(res.ranking[0].aff) +
-      ' e ' + pct(res.ranking[1].aff) + ', diferença de ' + pts(res.gap) + ' ' + (res.gap < 2 ? 'percentual' : 'percentuais') + '. Qual destas afirmações está mais perto do que você pensa?';
-    var ul = $('tie-options'); ul.textContent = '';
-    var opts = shuffle([a.id, b.id]).map(function (id) { return { id: id, text: tb[id] }; });
-    opts.push({ id: null, text: 'Nenhuma das duas, ou não sei dizer' });
-    opts.forEach(function (o, i) {
-      var btn = h('button', { type: 'button', className: 'opt' + (o.id ? '' : ' opt--unsure'), 'aria-pressed': 'false', 'data-tie': o.id || 'none' }, [
-        h('span', { text: o.text }), h('kbd', { className: 'opt__key', 'aria-hidden': 'true', text: o.id ? String(i + 1) : '0' })
-      ]);
-      btn.addEventListener('click', function () { chooseTie(o.id); });
-      ul.appendChild(h('li', null, [btn]));
+    var box = $('tie-options'); box.textContent = '';
+    shuffle([a.id, b.id]).forEach(function (id, i) {
+      var btn = h('button', { type: 'button', className: 'choice', 'data-tie': id, 'aria-keyshortcuts': String(i + 1), text: tb[id] });
+      btn.addEventListener('click', function () { chooseTie(id); });
+      box.appendChild(btn);
     });
     show('tie', 'tie-title');
   }
-
   function chooseTie(id) {
     var res = state.result;
-    var ctx = { tie: true, chosen: id, winner: id || res.ranking[0].id };
-    renderResult(res, ctx);
+    renderResult(res, { tie: true, chosen: id, winner: id || res.ranking[0].id });
   }
 
   // ------------------------------------------------------------------
   // Resultado
   // ------------------------------------------------------------------
+  function setAvatar(el, theo) {
+    el.textContent = '';
+    var src = theo ? photoOf(theo.id) : null;
+    el.className = 'avatar' + (src ? '' : ' avatar--initials');
+    if (!theo) { el.hidden = true; return; }
+    el.hidden = false;
+    if (src) el.appendChild(h('img', { src: src, width: '800', height: '800', alt: 'Retrato de ' + theo.name, decoding: 'async' }));
+    else { el.setAttribute('aria-hidden', 'true'); el.textContent = initials(theo.name); }
+  }
+
   function renderUndefined(res) {
     var st = res.status;
+    setAvatar($('hero-avatar'), null);
     $('result-kicker').textContent = 'Resultado';
     $('result-title').textContent = 'Perfil indefinido';
-    $('result-aff').textContent = '';
-    $('result-family').textContent = 'Nenhuma tradição foi apontada';
-    var msg;
-    if (st.reason === 'few') msg = 'Você respondeu com posição definida, concordando ou discordando, a ' + st.opinative + ' das 20 afirmações. Com tão pouca informação, apontar uma tradição seria um palpite.';
-    else if (st.reason === 'dims') msg = 'Faltam respostas em eixos demais para comparar o seu perfil com o das tradições.';
-    else msg = 'Suas respostas se compensam e deixam o seu perfil muito perto do centro em todos os eixos (em média, ' + nf1.format(st.signal) + ' pontos do meio da escala). Isso acontece, por exemplo, quando se concorda com afirmações opostas sobre o mesmo tema.';
-    $('result-desc').textContent = msg + ' Não é um defeito: pode indicar uma fé que não cabe nas oito tradições, dúvidas legítimas ou afirmações que não captaram o que você pensa.';
-    $('result-tie').hidden = true;
+    var msg = st.reason === 'few' ? 'Poucas respostas com posição para indicar uma tradição.'
+      : st.reason === 'dims' ? 'Faltam respostas em eixos demais para comparar.'
+      : 'Suas respostas se equilibram e ficam no centro de todos os eixos.';
+    $('result-pct').textContent = '';
+    $('result-theo').textContent = msg;
+    $('result-note').hidden = true;
     $('result-body').hidden = true;
+    $('more').hidden = true;
     $('btn-download').hidden = true;
-    $('warn-num').textContent = 'I';
-    renderMethod();
-    show('result', 'result-title');
     state.view = { defined: false };
+    show('result', 'result-title');
   }
 
   function renderResult(res, ctx) {
@@ -1102,150 +726,172 @@ window.QUIZ_CONFIG = (function () {
     var affOf = {}; res.ranking.forEach(function (r) { affOf[r.id] = r.aff; });
     var unresolved = ctx.tie && !ctx.chosen;
     var other = ctx.tie ? TRAD[ctx.winner === res.tie.a ? res.tie.b : res.tie.a] : null;
+    var theo = THEO[res.theologians[0].id];
 
-    $('result-body').hidden = false;
-    $('btn-download').hidden = false;
-    $('warn-num').textContent = 'VI';
-    $('result-kicker').textContent = unresolved ? 'Empate técnico entre' : 'Tradição mais próxima';
-    $('result-title').textContent = unresolved ? (TRAD[res.tie.a].name + ' e ' + TRAD[res.tie.b].name) : winner.name;
-    $('result-aff').textContent = unresolved
-      ? pct(affOf[res.tie.a]) + ' e ' + pct(affOf[res.tie.b]) + ' de afinidade'
-      : pct(affOf[winner.id]) + ' de afinidade';
-    $('result-family').textContent = unresolved ? 'Diferença menor que ' + C.settings.tieThreshold + ' pontos percentuais' : winner.family;
-    $('result-desc').textContent = winner.desc;
-    var tieNote = $('result-tie');
+    $('result-body').hidden = false; $('more').hidden = false; $('btn-download').hidden = false;
+    setAvatar($('hero-avatar'), theo);
+    $('result-kicker').textContent = unresolved ? 'Empate técnico' : 'Sua tradição mais próxima';
+    $('result-title').textContent = unresolved ? TRAD[res.tie.a].name + ' e ' + TRAD[res.tie.b].name : winner.name;
+    var p = $('result-pct'); p.textContent = '';
+    p.appendChild(document.createTextNode(unresolved ? pct(affOf[res.tie.a]) + ' e ' + pct(affOf[res.tie.b]) : pct(affOf[winner.id])));
+    p.appendChild(h('small', { text: 'de afinidade' }));
+    var tl = $('result-theo'); tl.textContent = '';
+    tl.appendChild(document.createTextNode('Teólogo mais próximo: '));
+    tl.appendChild(h('strong', { text: theo.name }));
+    tl.appendChild(document.createTextNode(' · ' + pct(res.theologians[0].aff)));
+    var note = $('result-note');
     if (ctx.tie) {
-      tieNote.hidden = false;
-      tieNote.textContent = ctx.chosen
-        ? 'Houve empate técnico com a tradição ' + other.name + ' (' + pct(affOf[winner.id]) + ' contra ' + pct(affOf[other.id]) +
-          '). A sua resposta à pergunta de desempate pôs ' + winner.name + ' em primeiro lugar; os percentuais não mudam.'
-        : 'Você não escolheu nenhuma das afirmações de desempate. Os gráficos abaixo usam ' + winner.name + ', que ficou à frente por ' + pts(res.gap) + '.';
-    } else tieNote.hidden = true;
+      note.hidden = false;
+      note.textContent = ctx.chosen ? 'Empate com ' + other.name + ', decidido pela sua escolha.' : 'Diferença menor que ' + C.settings.tieThreshold + ' pontos.';
+    } else note.hidden = true;
 
-    // I. Ranking
     var order = res.ranking.map(function (r) { return r.id; });
     if (ctx.tie && ctx.chosen && order[0] !== ctx.chosen) { order.splice(order.indexOf(ctx.chosen), 1); order.unshift(ctx.chosen); }
-    var rank = $('rank'); rank.textContent = '';
-    order.forEach(function (id, i) {
-      var top = unresolved ? (id === res.tie.a || id === res.tie.b) : i === 0;
-      var bar = h('span', { className: 'rank__bar', 'aria-hidden': 'true' }, [h('span')]);
-      bar.firstChild.style.width = Math.max(0, affOf[id] * 100) + '%';
-      rank.appendChild(h('li', { className: top ? 'is-top' : '' }, [
-        h('span', { className: 'rank__name', text: TRAD[id].name }), bar, h('span', { className: 'rank__val', text: pct(affOf[id]) })
-      ]));
-    });
+    function isTop(id, i) { return unresolved ? (id === res.tie.a || id === res.tie.b) : i === 0; }
+    fillBars($('top3'), order.slice(0, 3), affOf, isTop);
+    fillBars($('rank'), order, affOf, isTop);
 
-    // II. Radar e tabela
-    $('radar-dek').textContent = 'Seu perfil comparado ao da tradição ' + winner.name + '. Cada eixo vai de 0, no centro, a 100, na borda.';
     drawRadar(u, winner);
-    renderDimTable(u, winner);
+    $('h-theo').textContent = 'Você e ' + theo.short;
+    renderTheologian(u, theo);
 
-    // III. Quadrante
     drawQuadrant(u, winner.id);
-
-    // IV. Teólogo
-    renderTheologian(u, res.theologians);
-
-    // V. Influência
-    renderInfluence(winner);
-
+    renderDecisive(winner);
+    $('about-title').textContent = 'Sobre a tradição ' + winner.name;
+    $('about-text').textContent = winner.desc;
+    renderValues(u, winner);
     renderMethod();
-    state.view = { defined: true, ctx: ctx, winner: winner.id, unresolved: unresolved };
+
+    state.view = { defined: true, ctx: ctx, winner: winner.id, unresolved: unresolved, order: order, theo: theo.id };
     show('result', 'result-title');
   }
 
-  function dimTitle(d) { return DIM[d].name; }
-
-  function renderDimTable(u, trad) {
-    var t = $('dimtable'); t.textContent = '';
-    t.appendChild(h('caption', { text: 'Valores por eixo (0 a 100)' }));
-    t.appendChild(h('thead', null, [h('tr', null, [
-      h('th', { scope: 'col', text: 'Eixo' }), h('th', { scope: 'col', className: 'num', text: 'Você' }), h('th', { scope: 'col', className: 'num', text: trad.name })
-    ])]));
-    var tb = h('tbody');
-    C.dimensions.forEach(function (d, i) {
-      tb.appendChild(h('tr', null, [
-        h('td', null, [h('span', { text: d.name }), h('span', { className: 'poles', text: '0 ' + d.low + ' · 100 ' + d.high })]),
-        h('td', { className: 'num', text: n0(u[i]) }), h('td', { className: 'num', text: n0(trad.vector[i]) })
+  function fillBars(list, ids, affOf, isTop) {
+    list.textContent = '';
+    ids.forEach(function (id, i) {
+      var bar = h('span', { className: 'bar', 'aria-hidden': 'true' }, [h('span')]);
+      bar.firstChild.style.width = Math.max(0, affOf[id] * 100) + '%';
+      list.appendChild(h('li', { className: isTop(id, i) ? 'is-top' : '' }, [
+        h('span', { className: 'name', text: TRAD[id].name }), h('span', { className: 'val', text: pct(affOf[id]) }), bar
       ]));
     });
-    t.appendChild(tb);
-    var desc = C.dimensions.map(function (d, i) { return d.name + ': você ' + n0(u[i]) + ', ' + trad.name + ' ' + n0(trad.vector[i]); }).join('; ');
-    $('radar-desc').textContent = 'Gráfico de radar com cinco eixos. ' + desc + '.';
   }
 
-  // Tooltip compartilhado pelos dois gráficos.
-  function bindTip(fig, tip, target, svgX, svgY, vbW, build) {
+  function renderTheologian(u, theo) {
+    var box = $('theo'); box.textContent = '';
+    var nd = Score.nearestDims(u, theo.vector);
+    box.appendChild(h('p', null, ['Perto em ', h('strong', { text: DIM[nd.closest.dim].name }), '. ' + theo.notes[nd.closest.dim]]));
+    box.appendChild(h('p', null, ['Longe em ', h('strong', { text: DIM[nd.farthest.dim].name }), '. ' + theo.notes[nd.farthest.dim]]));
+    box.appendChild(h('p', { className: 'muted' }, ['Para começar: ', h('cite', { text: theo.work.title }), ' (' + theo.work.year + ').']));
+  }
+
+  // Efeito da resposta na afinidade com a tradição: o quanto ela cairia se a resposta virasse "não sei".
+  function effect(d) {
+    if (Math.abs(d) < 0.05) return 'efeito mínimo';
+    return (d > 0 ? 'somou ' : 'tirou ') + pts(Math.abs(d)) + ' de afinidade';
+  }
+  function renderDecisive(trad) {
+    var list = Score.influence(state.answers, trad.vector);
+    var top = list.filter(function (x) { return x.delta > 0; }).slice(0, 3);
+    if (top.length < 3) top = list.slice(0, 3);
+    var ol = $('decisive'); ol.textContent = '';
+    top.forEach(function (x) {
+      var q = Q[x.id];
+      ol.appendChild(h('li', null, [
+        h('p', { className: 'q', text: q.text }),
+        h('p', { className: 'm', text: SCALE_LABEL[state.answers[q.id]] + ' · ' + DIM[q.dim].name + ' · ' + effect(x.delta * 100) })
+      ]));
+    });
+  }
+
+  function renderValues(u, trad) {
+    var t = $('values'); t.textContent = '';
+    t.appendChild(h('thead', null, [h('tr', null, [h('th', { scope: 'col', text: 'Eixo' }), h('th', { scope: 'col', className: 'n', text: 'Você' }), h('th', { scope: 'col', className: 'n', text: trad.name })])]));
+    var tb = h('tbody');
+    C.dimensions.forEach(function (d, i) {
+      tb.appendChild(h('tr', null, [h('td', { text: d.name }), h('td', { className: 'n', text: n0(u[i]) }), h('td', { className: 'n', text: n0(trad.vector[i]) })]));
+    });
+    t.appendChild(tb);
+  }
+
+  function renderMethod() {
+    var m = $('method'); if (m.childElementCount) return;
+    m.appendChild(h('p', { text: 'Cada eixo é a média de quatro respostas (0 a 100, com metade das afirmações invertidas); “não sei” fica fora. Afinidade = 1 − distância euclidiana ÷ distância máxima possível. Diferença menor que 5 pontos abre um desempate.' }));
+    var t = h('table');
+    t.appendChild(h('thead', null, [h('tr', null, [h('th', { scope: 'col', text: 'Tradição' })].concat(DIMS.map(function (d) { return h('th', { scope: 'col', className: 'n', text: d, title: DIM[d].name }); })))]));
+    var tb = h('tbody');
+    C.traditions.forEach(function (tr) { tb.appendChild(h('tr', null, [h('td', { text: tr.name })].concat(tr.vector.map(function (v) { return h('td', { className: 'n', text: String(v) }); })))); });
+    t.appendChild(tb); m.appendChild(t);
+    m.appendChild(h('p', { className: 'muted', text: 'A Autoridade · G Salvação · S Sacramentos · D Dons · E Leitura bíblica.' }));
+  }
+
+  // ------------------------------------------------------------------
+  // Gráficos em SVG
+  // ------------------------------------------------------------------
+  function bindTip(fig, tip, target, svgX, svgY, vbW, rows) {
     function place() {
-      tip.textContent = ''; build(tip); tip.hidden = false;
-      var svg = fig.querySelector('svg');
-      var scale = svg.getBoundingClientRect().width / vbW;
+      tip.textContent = '';
+      rows.forEach(function (r, i) { tip.appendChild(i === 0 ? h('strong', { text: r }) : h('div', { text: r })); });
+      tip.hidden = false;
+      var scale = fig.querySelector('svg').getBoundingClientRect().width / vbW;
       var x = svgX * scale, y = svgY * scale;
-      var w = tip.offsetWidth, fw = fig.clientWidth;
-      var left = Math.min(Math.max(0, x - w / 2), fw - w);
-      var top = y - tip.offsetHeight - 14;
-      if (top < 0) top = y + 16;
+      var left = Math.min(Math.max(0, x - tip.offsetWidth / 2), fig.clientWidth - tip.offsetWidth);
+      var top = y - tip.offsetHeight - 14; if (top < 0) top = y + 18;
       tip.style.left = left + 'px'; tip.style.top = top + 'px';
     }
     function hide() { tip.hidden = true; }
-    target.addEventListener('pointerenter', place);
-    target.addEventListener('pointerleave', hide);
-    target.addEventListener('focus', place);
-    target.addEventListener('blur', hide);
-  }
-  function tipRow(tip, cls, value, label) {
-    var row = h('div');
-    var k = h('span', { className: 'k' }); k.style.background = cls === 'user' ? 'var(--s-user)' : (cls === 'trad' ? 'var(--s-trad)' : 'var(--s-other)');
-    row.appendChild(k); row.appendChild(h('strong', { text: value })); row.appendChild(document.createTextNode(' ' + label));
-    tip.appendChild(row);
+    target.addEventListener('pointerenter', place); target.addEventListener('pointerleave', hide);
+    target.addEventListener('focus', place); target.addEventListener('blur', hide);
   }
 
-  function drawRadar(u, trad) {
-    var svg = $('radar'); svg.textContent = '';
-    var W = 380, H = 336, cx = 190, cy = 170, R = 112;
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    var n = DIMS.length;
+  // Desenha o radar dentro de um <svg> qualquer; usado na página e na imagem exportada.
+  function radarInto(svg, u, trad, o) {
+    var cx = o.cx, cy = o.cy, R = o.R, n = DIMS.length;
     function ang(i) { return -Math.PI / 2 + i * 2 * Math.PI / n; }
     function pt(i, v) { return [cx + R * (v / 100) * Math.cos(ang(i)), cy + R * (v / 100) * Math.sin(ang(i))]; }
     function poly(vals) { return vals.map(function (v, i) { return pt(i, v).map(function (c) { return c.toFixed(1); }).join(','); }).join(' '); }
-    [25, 50, 75, 100].forEach(function (lv) { s('polygon', { points: poly(DIMS.map(function () { return lv; })), class: 'grid' }, svg); });
-    DIMS.forEach(function (_, i) { var p = pt(i, 100); s('line', { x1: cx, y1: cy, x2: p[0].toFixed(1), y2: p[1].toFixed(1), class: 'grid' }, svg); });
+    [25, 50, 75, 100].forEach(function (lv) { s('polygon', { points: poly(DIMS.map(function () { return lv; })), class: 'grid-line', fill: 'none', stroke: o.grid, 'stroke-width': 1 }, svg); });
+    DIMS.forEach(function (_, i) { var p = pt(i, 100); s('line', { x1: cx, y1: cy, x2: p[0].toFixed(1), y2: p[1].toFixed(1), class: 'grid-line', stroke: o.grid, 'stroke-width': 1 }, svg); });
     C.dimensions.forEach(function (d, i) {
-      var a = ang(i), lr = R + 14;
-      var x = cx + lr * Math.cos(a), y = cy + lr * Math.sin(a);
-      var c = Math.cos(a), sn = Math.sin(a);
+      var a = ang(i), lr = R + o.gap, x = cx + lr * Math.cos(a), y = cy + lr * Math.sin(a), c = Math.cos(a), sn = Math.sin(a);
       var anchor = c > 0.25 ? 'start' : (c < -0.25 ? 'end' : 'middle');
-      var lines = d.radar;
-      var dy0 = sn < -0.5 ? -(lines.length - 1) * 15 - 4 : (sn > 0.5 ? 12 : 4 - (lines.length - 1) * 7.5);
-      var t = s('text', { x: x.toFixed(1), y: (y + dy0).toFixed(1), 'text-anchor': anchor, class: 'axis-label' }, svg);
-      lines.forEach(function (ln, j) { var ts = s('tspan', { x: x.toFixed(1), dy: j ? '15' : '0' }, t); ts.textContent = ln; });
+      var lh = o.font * 1.1, lines = d.radar;
+      var y0 = sn < -0.5 ? y - (lines.length - 1) * lh - o.font * 0.3 : (sn > 0.5 ? y + o.font * 0.95 : y + o.font * 0.35 - (lines.length - 1) * lh / 2);
+      var t = s('text', { x: x.toFixed(1), y: y0.toFixed(1), 'text-anchor': anchor, class: 'label', 'font-size': o.font, fill: o.labelColor }, svg);
+      lines.forEach(function (ln, j) { var ts = s('tspan', { x: x.toFixed(1), dy: j ? String(lh) : '0' }, t); ts.textContent = ln; });
     });
     var uPlot = u.map(function (v) { return v === null ? 50 : v; });
-    s('polygon', { points: poly(trad.vector), class: 's-trad-line' }, svg);
-    s('polygon', { points: poly(uPlot), class: 's-user-line' }, svg);
-    trad.vector.forEach(function (v, i) { var p = pt(i, v); s('rect', { x: (p[0] - 4.5).toFixed(1), y: (p[1] - 4.5).toFixed(1), width: 9, height: 9, class: 'm-trad' }, svg); });
-    uPlot.forEach(function (v, i) { var p = pt(i, v); s('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 4.5, class: 'm-user', 'fill-opacity': u[i] === null ? 0 : 1 }, svg); });
+    s('polygon', { points: poly(trad.vector), class: 'trad-area', fill: 'none', stroke: o.trad, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    s('polygon', { points: poly(uPlot), class: 'user-area', fill: o.accent, 'fill-opacity': 0.14, stroke: o.accent, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    trad.vector.forEach(function (v, i) { var p = pt(i, v); s('rect', { x: (p[0] - 4.5).toFixed(1), y: (p[1] - 4.5).toFixed(1), width: 9, height: 9, class: 'm-trad', fill: o.trad, stroke: o.bg, 'stroke-width': 2 }, svg); });
+    uPlot.forEach(function (v, i) { var p = pt(i, v); s('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 5, class: 'm-user', fill: o.accent, stroke: o.bg, 'stroke-width': 2 }, svg); });
+    return { pt: pt, uPlot: uPlot };
+  }
+
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function drawRadar(u, trad) {
+    var svg = $('radar'); svg.textContent = '';
+    var W = 360, H = 320;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var g = radarInto(svg, u, trad, { cx: 180, cy: 162, R: 90, gap: 14, font: 18, grid: cssVar('--line'), labelColor: cssVar('--muted'), trad: cssVar('--text'), accent: cssVar('--accent'), bg: cssVar('--bg') });
     var fig = $('radar-fig'), tip = $('radar-tip');
     C.dimensions.forEach(function (d, i) {
-      var p0 = pt(i, 18), p1 = pt(i, 104);
-      var g = s('g', { tabindex: '0', role: 'img', 'aria-label': d.name + ': você ' + n0(u[i]) + ', ' + trad.name + ' ' + n0(trad.vector[i]) }, svg);
-      s('line', { x1: p0[0].toFixed(1), y1: p0[1].toFixed(1), x2: p1[0].toFixed(1), y2: p1[1].toFixed(1), class: 'hit-line' }, g);
-      var pa = pt(i, Math.max(uPlot[i], trad.vector[i]));
-      bindTip(fig, tip, g, pa[0], pa[1], W, function (el) {
-        el.appendChild(h('div', { text: d.name }));
-        tipRow(el, 'user', n0(u[i]), 'você');
-        tipRow(el, 'trad', n0(trad.vector[i]), trad.name);
-      });
+      var p0 = g.pt(i, 18), p1 = g.pt(i, 104);
+      var grp = s('g', { tabindex: '0', role: 'img', 'aria-label': d.name + ': você ' + n0(u[i]) + ', ' + trad.name + ' ' + n0(trad.vector[i]) }, svg);
+      s('line', { x1: p0[0].toFixed(1), y1: p0[1].toFixed(1), x2: p1[0].toFixed(1), y2: p1[1].toFixed(1), class: 'hit-line' }, grp);
+      var pa = g.pt(i, Math.max(g.uPlot[i], trad.vector[i]));
+      bindTip(fig, tip, grp, pa[0], pa[1], W, [d.name, 'Você: ' + n0(u[i]), trad.name + ': ' + n0(trad.vector[i])]);
     });
     var lg = $('radar-legend'); lg.textContent = '';
-    function key(cls, label, shape) {
-      var sv = s('svg', { viewBox: '0 0 26 12', 'aria-hidden': 'true' });
-      s('line', { x1: 0, y1: 6, x2: 26, y2: 6, class: cls }, sv);
-      if (shape === 'c') s('circle', { cx: 13, cy: 6, r: 4, class: 'm-user' }, sv); else s('rect', { x: 9, y: 2, width: 8, height: 8, class: 'm-trad' }, sv);
-      var sp = h('span', { className: 'key' }); sp.appendChild(sv); sp.appendChild(document.createTextNode(label)); return sp;
+    function key(label, shape) {
+      var sv = s('svg', { viewBox: '0 0 22 12', 'aria-hidden': 'true' });
+      if (shape === 'c') { s('line', { x1: 0, y1: 6, x2: 22, y2: 6, stroke: 'var(--accent)', 'stroke-width': 2.5 }, sv); s('circle', { cx: 11, cy: 6, r: 4.5, fill: 'var(--accent)' }, sv); }
+      else { s('line', { x1: 0, y1: 6, x2: 22, y2: 6, stroke: 'var(--text)', 'stroke-width': 2 }, sv); s('rect', { x: 7, y: 2, width: 8, height: 8, fill: 'var(--text)' }, sv); }
+      var sp = h('span'); sp.appendChild(sv); sp.appendChild(document.createTextNode(label)); return sp;
     }
-    lg.appendChild(key('ln-user', 'Você', 'c'));
-    lg.appendChild(key('ln-trad', trad.name, 'r'));
+    lg.appendChild(key('Você', 'c')); lg.appendChild(key(trad.name, 'r'));
+    $('radar-desc').textContent = 'Radar com cinco eixos. ' + C.dimensions.map(function (d, i) { return d.name + ': você ' + n0(u[i]) + ', ' + trad.name + ' ' + n0(trad.vector[i]); }).join('; ') + '.';
   }
 
   function quadXY(vec) {
@@ -1256,278 +902,146 @@ window.QUIZ_CONFIG = (function () {
 
   function drawQuadrant(u, winnerId) {
     var svg = $('quad'); svg.textContent = '';
-    var W = 360, H = 360, L = 30, T = 26, P = 300;
+    var W = 360, H = 360, PAD = 36, P = W - 2 * PAD;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    function X(v) { return L + v / 100 * P; }
-    function Y(v) { return T + P - v / 100 * P; }
-    s('rect', { x: L, y: T, width: P, height: P, class: 'frame' }, svg);
-    s('line', { x1: X(50), y1: T, x2: X(50), y2: T + P, class: 'grid' }, svg);
-    s('line', { x1: L, y1: Y(50), x2: L + P, y2: Y(50), class: 'grid' }, svg);
-    function pole(txt, x, y, rot) {
-      var t = s('text', { x: x, y: y, 'text-anchor': 'middle', class: 'pole' }, svg);
-      if (rot) t.setAttribute('transform', 'rotate(' + rot + ' ' + x + ' ' + y + ')');
-      t.textContent = txt;
-    }
-    pole('REVISIONISTA', L + P / 2, T - 9);
-    pole('CONFESSIONAL', L + P / 2, T + P + 18);
-    pole('PALAVRA E INDIVÍDUO', L - 10, T + P / 2, -90);
-    pole('IGREJA E SACRAMENTO', L + P + 13, T + P / 2, 90);
-
-    var pts = C.traditions.map(function (t) { var q = quadXY(t.vector); return { id: t.id, name: t.name, vx: q[0], vy: q[1], x: X(q[0]), y: Y(q[1]), kind: t.id === winnerId ? 'trad' : 'other' }; });
+    function X(v) { return PAD + v / 100 * P; }
+    function Y(v) { return PAD + P - v / 100 * P; }
+    s('rect', { x: 0, y: 0, width: W, height: H, rx: 16, fill: 'var(--surface)' }, svg);
+    s('line', { x1: X(50), y1: 8, x2: X(50), y2: H - 8, class: 'grid-line' }, svg);
+    s('line', { x1: 8, y1: Y(50), x2: W - 8, y2: Y(50), class: 'grid-line' }, svg);
+    var pts_ = C.traditions.map(function (t) { var q = quadXY(t.vector); return { name: t.name, vx: q[0], vy: q[1], x: X(q[0]), y: Y(q[1]), kind: t.id === winnerId ? 'trad' : 'other' }; });
     var uq = quadXY(u);
-    var me = { id: 'user', name: 'Você', vx: uq[0], vy: uq[1], x: X(uq[0]), y: Y(uq[1]), kind: 'user' };
-    var all = pts.concat([me]);
-
-    // Posicionamento guloso de rótulos: testa quatro posições e evita sobreposição.
-    var placed = [];
-    var bounds = { x0: L + 2, y0: T + 2, x1: L + P - 2, y1: T + P - 2 };
-    function overlaps(b) {
-      if (b.x0 < bounds.x0 || b.x1 > bounds.x1 || b.y0 < bounds.y0 || b.y1 > bounds.y1) return 1e6;
-      var o = 0;
-      placed.concat(all.map(function (p) { return { x0: p.x - 6, y0: p.y - 6, x1: p.x + 6, y1: p.y + 6 }; })).forEach(function (r) {
-        var ix = Math.min(b.x1, r.x1) - Math.max(b.x0, r.x0), iy = Math.min(b.y1, r.y1) - Math.max(b.y0, r.y0);
-        if (ix > 0 && iy > 0) o += ix * iy;
+    var me = { name: 'Você', vx: uq[0], vy: uq[1], x: X(uq[0]), y: Y(uq[1]), kind: 'user' };
+    var all = pts_.concat([me]);
+    var priority = [me].concat(pts_.filter(function (p) { return p.kind === 'trad'; }), pts_.filter(function (p) { return p.kind === 'other'; }));
+    // Rótulos: para cada ponto, testa posições perto e longe e fica com a de menor custo.
+    // Custos: cobrir outro rótulo (alto), cobrir um ponto, ficar mais perto de outro ponto do
+    // que do próprio (ambíguo) e distância. Rótulo afastado ganha uma linha guia até o ponto.
+    var FS = 18, placed = [];
+    var dots = all.map(function (p) { return { x0: p.x - 8, y0: p.y - 8, x1: p.x + 8, y1: p.y + 8 }; });
+    function inter(a, b) { var ix = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), iy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0); return ix > 0 && iy > 0 ? ix * iy : 0; }
+    function dist(b, q) { var dx = Math.max(b.x0 - q.x, 0, q.x - b.x1), dy = Math.max(b.y0 - q.y, 0, q.y - b.y1); return Math.sqrt(dx * dx + dy * dy); }
+    var OFFS = [];
+    [[12, 5, 'start'], [-12, 5, 'end'], [0, -14, 'middle'], [0, 24, 'middle'], [10, -12, 'start'], [-10, -12, 'end'], [10, 22, 'start'], [-10, 22, 'end']]
+      .forEach(function (c) { OFFS.push(c); });
+    [[0, -40, 'middle'], [0, 48, 'middle'], [24, -34, 'start'], [-24, -34, 'end'], [24, 42, 'start'], [-24, 42, 'end'], [44, 5, 'start'], [-44, 5, 'end'], [0, -62, 'middle'], [0, 70, 'middle']]
+      .forEach(function (c) { OFFS.push(c); });
+    priority.forEach(function (p) {
+      var w = p.name.length * FS * 0.55 + 2, best = null, bestCost = Infinity;
+      OFFS.forEach(function (c, k) {
+        var x = p.x + c[0], y = p.y + c[1];
+        var x0 = c[2] === 'start' ? x : (c[2] === 'end' ? x - w : x - w / 2);
+        var b = { x0: x0, y0: y - FS + 3, x1: x0 + w, y1: y + 4 };
+        if (b.x0 < 6 || b.x1 > W - 6 || b.y0 < 6 || b.y1 > H - 6) return;
+        var own = dist(b, p), cost = own * 3 + k;
+        placed.forEach(function (r) { cost += inter(b, r) * 40; });
+        dots.forEach(function (r) { cost += inter(b, r) * 6; });
+        all.forEach(function (q) { if (q !== p && dist(b, q) < own + 4) cost += 300; });
+        if (cost < bestCost) { bestCost = cost; best = { x: x, y: y, a: c[2], b: b, own: own }; }
       });
-      return o;
-    }
-    var priority = [me].concat(pts.filter(function (p) { return p.kind === 'trad'; }), pts.filter(function (p) { return p.kind === 'other'; }));
-    priority.forEach(function (p) {
-      var w = p.name.length * (p.kind === 'user' ? 7.2 : 6.6) + 2, hgt = 13;
-      var cands = [
-        { x: p.x + 9, y: p.y + 4, a: 'start', b: { x0: p.x + 8, y0: p.y - 9, x1: p.x + 9 + w, y1: p.y + 5 } },
-        { x: p.x - 9, y: p.y + 4, a: 'end', b: { x0: p.x - 9 - w, y0: p.y - 9, x1: p.x - 8, y1: p.y + 5 } },
-        { x: p.x, y: p.y - 10, a: 'middle', b: { x0: p.x - w / 2, y0: p.y - 10 - hgt + 3, x1: p.x + w / 2, y1: p.y - 8 } },
-        { x: p.x, y: p.y + 19, a: 'middle', b: { x0: p.x - w / 2, y0: p.y + 8, x1: p.x + w / 2, y1: p.y + 21 } },
-        { x: p.x + 7, y: p.y - 8, a: 'start', b: { x0: p.x + 6, y0: p.y - 19, x1: p.x + 7 + w, y1: p.y - 6 } },
-        { x: p.x - 7, y: p.y + 17, a: 'end', b: { x0: p.x - 7 - w, y0: p.y + 6, x1: p.x - 6, y1: p.y + 19 } }
-      ];
-      var best = null, bestScore = Infinity;
-      cands.forEach(function (c) { var sc = overlaps(c.b); if (sc < bestScore) { bestScore = sc; best = c; } });
-      placed.push(best.b);
-      p.label = best;
+      if (!best) best = { x: p.x + 12, y: p.y + 5, a: 'start', b: { x0: 0, y0: 0, x1: 0, y1: 0 }, own: 0 };
+      placed.push(best.b); p.label = best;
     });
-
-    // Marcas: tradições primeiro, depois a escolhida, e você por cima.
+    priority.forEach(function (p) {
+      if (p.label.own <= 14) return;
+      var b = p.label.b, tx = Math.min(Math.max(p.x, b.x0), b.x1), ty = Math.min(Math.max(p.y, b.y0 + 2), b.y1 - 2);
+      var dx = tx - p.x, dy = ty - p.y, d = Math.sqrt(dx * dx + dy * dy), r0 = p.kind === 'user' ? 10 : 8;
+      s('line', { x1: (p.x + dx / d * r0).toFixed(1), y1: (p.y + dy / d * r0).toFixed(1), x2: (tx - dx / d * 3).toFixed(1), y2: (ty - dy / d * 3).toFixed(1), stroke: 'var(--mark)', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, svg);
+    });
     priority.slice().reverse().forEach(function (p) {
-      if (p.kind === 'user') s('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 6.5, class: 'm-user' }, svg);
-      else s('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 4.5, class: p.kind === 'trad' ? 'm-trad' : 'm-other' }, svg);
+      s('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: p.kind === 'user' ? 8 : 6, class: p.kind === 'user' ? 'm-user' : (p.kind === 'trad' ? 'm-trad' : 'm-other') }, svg);
     });
     priority.forEach(function (p) {
-      var t = s('text', { x: p.label.x.toFixed(1), y: p.label.y.toFixed(1), 'text-anchor': p.label.a, class: 'pt-label' + (p.kind === 'user' ? ' pt-label--user' : '') }, svg);
+      var t = s('text', { x: p.label.x.toFixed(1), y: p.label.y.toFixed(1), 'text-anchor': p.label.a, class: 'label' + (p.kind !== 'other' ? ' label--strong' : '') }, svg);
       t.textContent = p.name;
     });
     var fig = $('quad-fig'), tip = $('quad-tip');
     priority.forEach(function (p) {
       var g = s('g', { tabindex: '0', role: 'img', 'aria-label': p.name + ': horizontal ' + n0(p.vx) + ', vertical ' + n0(p.vy) }, svg);
-      s('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 12, class: 'hit' }, g);
-      bindTip(fig, tip, g, p.x, p.y, W, function (el) {
-        el.appendChild(h('div', { text: p.name }));
-        tipRow(el, p.kind, n0(p.vx), 'Palavra (0) a Igreja (100)');
-        tipRow(el, p.kind, n0(p.vy), 'confessional (0) a revisionista (100)');
-      });
+      s('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 14, class: 'hit' }, g);
+      bindTip(fig, tip, g, p.x, p.y, W, [p.name, 'Horizontal: ' + n0(p.vx), 'Vertical: ' + n0(p.vy)]);
     });
-    $('quad-desc').textContent = 'Mapa com as oito tradições e você. ' + all.map(function (p) { return p.name + ' em ' + n0(p.vx) + ' por ' + n0(p.vy); }).join('; ') + '.';
-
-    var qt = $('quadtable'); qt.textContent = '';
-    qt.appendChild(h('thead', null, [h('tr', null, [h('th', { scope: 'col', text: 'Ponto' }), h('th', { scope: 'col', className: 'num', text: 'Horizontal' }), h('th', { scope: 'col', className: 'num', text: 'Vertical' })])]));
-    var tb = h('tbody');
-    [me].concat(pts).forEach(function (p) { tb.appendChild(h('tr', null, [h('td', { text: p.name }), h('td', { className: 'num', text: n0(p.vx) }), h('td', { className: 'num', text: n0(p.vy) })])); });
-    qt.appendChild(tb);
-  }
-
-  function renderTheologian(u, ranking) {
-    var box = $('theo'); box.textContent = '';
-    var top = THEO[ranking[0].id];
-    var nd = Score.nearestDims(u, top.vector);
-    function line(x) {
-      return [h('strong', { text: dimTitle(x.dim) }), ' (você ' + n0(u[x.i]) + ', ' + top.short + ' ' + n0(top.vector[x.i]) + '). ' + top.notes[x.dim]];
-    }
-    box.appendChild(h('p', { className: 'theo__name' }, [top.name + ' ', h('span', { className: 'dates', text: top.dates })]));
-    box.appendChild(h('p', { className: 'theo__label', text: top.label + ' · afinidade de ' + pct(ranking[0].aff) }));
-    var work = [h('cite', { text: top.work.title }), ' (' + top.work.year + ')' + (top.work.tip ? ', ' + top.work.tip : '') + '.'];
-    box.appendChild(h('dl', null, [
-      h('dt', { text: 'Onde vocês se aproximam' }), h('dd', null, line(nd.closest)),
-      h('dt', { text: 'Onde vocês divergem' }), h('dd', null, line(nd.farthest)),
-      h('dt', { text: 'Uma obra para começar' }), h('dd', null, work)
-    ]));
-    var more = ranking.slice(1, 3).map(function (r) { return THEO[r.id].name + ' (' + pct(r.aff) + ')'; }).join(' e ');
-    box.appendChild(h('p', { className: 'theo__more', text: 'Também próximos de você: ' + more + '.' }));
-  }
-
-  function renderInfluence(trad) {
-    var list = Score.influence(state.answers, trad.vector);
-    var top = list.filter(function (x) { return x.delta > 0; }).slice(0, 3);
-    if (top.length < 3) top = list.slice(0, 3);
-    $('infl-dek').textContent = 'Para cada resposta, simulamos o resultado como se você tivesse marcado “não sei”. Estas são as que mais aproximaram você da tradição ' + trad.name + '.';
-    var ol = $('infl'); ol.textContent = '';
-    top.forEach(function (x) {
-      var q = Q[x.id];
-      var v = state.answers[q.id];
-      var drop = x.delta * 100;
-      var verb = drop >= 0 ? 'cairia ' : 'subiria ';
-      ol.appendChild(h('li', null, [
-        h('p', { className: 'infl__q', text: '“' + q.text + '”' }),
-        h('p', { className: 'infl__meta' }, [
-          'Você respondeu ', h('strong', { text: SCALE_LABEL[v].toLowerCase() }), '. Eixo: ' + DIM[q.dim].name +
-          '. Sem esta resposta, a afinidade com a tradição ' + trad.name + ' ' + verb + pts(Math.abs(drop)) + '.'
-        ])
-      ]));
-    });
-  }
-
-  function renderMethod() {
-    var m = $('method-body'); if (m.childElementCount) return;
-    m.appendChild(h('h4', { text: 'Como a pontuação é feita' }));
-    m.appendChild(h('p', { text: 'Cada resposta vale de 0 a 100: discordo totalmente 0, discordo 25, neutro 50, concordo 75, concordo totalmente 100. Em metade das afirmações a escala é espelhada (100 menos o valor), para que concordar com tudo não empurre o perfil para um lado. Cada eixo é a média das suas quatro respostas; “não sei” fica fora da média.' }));
-    m.appendChild(h('p', { text: 'Afinidade = 1 − d / dmax, em que d é a distância euclidiana entre o seu vetor e o da tradição, e dmax = 100 × √k é a maior distância possível nos k eixos em que você respondeu algo (k = 5 normalmente, dmax ≈ 223,6). Se as duas primeiras ficam a menos de ' + C.settings.tieThreshold + ' pontos percentuais, há empate e uma pergunta específica para o par decide a ordem, sem alterar os percentuais.' }));
-    m.appendChild(h('p', { text: 'O perfil é indefinido quando há menos de ' + C.settings.minOpinative + ' respostas com posição, menos de ' + C.settings.minDimensions + ' eixos com dados ou quando o vetor fica a menos de ' + nf1.format(C.settings.minSignal) + ' pontos (média quadrática) do centro.' }));
-    m.appendChild(h('h4', { text: 'Vetores das tradições' }));
-    var t = h('table');
-    t.appendChild(h('caption', { text: 'Em destaque, valores ajustados em relação à proposta original.' }));
-    t.appendChild(h('thead', null, [h('tr', null, [h('th', { scope: 'col', text: 'Tradição' })].concat(DIMS.map(function (d) { return h('th', { scope: 'col', className: 'num', text: d, title: DIM[d].name }); })))]));
-    var tb = h('tbody');
-    C.traditions.forEach(function (tr) {
-      tb.appendChild(h('tr', null, [h('td', { text: tr.name })].concat(tr.vector.map(function (v, i) {
-        return h('td', { className: 'num' + (v !== tr.original[i] ? ' changed' : ''), text: String(v) });
-      }))));
-    });
-    t.appendChild(tb); m.appendChild(t);
-    m.appendChild(h('p', { text: 'A Autoridade, G Salvação, S Sacramentos, D Dons espirituais, E Leitura bíblica.' }));
-    m.appendChild(h('h4', { text: 'Por que cada vetor foi ou não ajustado' }));
-    var ul = h('ul');
-    C.traditions.forEach(function (tr) { tr.adjust.forEach(function (a) { ul.appendChild(h('li', null, [h('strong', { text: tr.name + '. ' }), a])); }); });
-    m.appendChild(ul);
-    m.appendChild(h('h4', { text: 'Teólogos' }));
-    m.appendChild(h('p', { text: 'Cada um dos ' + C.theologians.length + ' teólogos tem vetor próprio, estimado a partir de suas posições documentadas, e não herdado da tradição. As frases sobre cada um são paráfrases, não citações.' }));
-    var t2 = h('table');
-    t2.appendChild(h('thead', null, [h('tr', null, [h('th', { scope: 'col', text: 'Teólogo' })].concat(DIMS.map(function (d) { return h('th', { scope: 'col', className: 'num', text: d }); })))]));
-    var tb2 = h('tbody');
-    C.theologians.forEach(function (th) { tb2.appendChild(h('tr', null, [h('td', { text: th.short })].concat(th.vector.map(function (v) { return h('td', { className: 'num', text: String(v) }); })))); });
-    t2.appendChild(tb2); m.appendChild(t2);
-    m.appendChild(h('h4', { text: 'Limites' }));
-    var lim = h('ul');
-    [
-      'Oito tradições não cobrem o cristianismo: anglicanos, adventistas, menonitas, igrejas neopentecostais e muitas outras ficam de fora ou caem entre os pontos.',
-      'Cada tradição é representada pela sua posição clássica ou confessional. Uma igreja luterana progressista ou um batista calvinista, por exemplo, podem se reconhecer melhor em outra linha do ranking.',
-      'Os eixos não são independentes: quem duvida de milagres tende a pontuar alto em Leitura bíblica e baixo em Dons ao mesmo tempo.',
-      'A distância euclidiana normalizada comprime os resultados: quase ninguém fica abaixo de 40%, e diferenças de poucos pontos são pequenas.',
-      'Os vetores dos teólogos são estimativas editoriais, discutíveis por natureza.'
-    ].forEach(function (x) { lim.appendChild(h('li', { text: x })); });
-    m.appendChild(lim);
+    $('quad-desc').textContent = 'Mapa: ' + all.map(function (p) { return p.name + ' ' + n0(p.vx) + ' por ' + n0(p.vy); }).join('; ') + '.';
   }
 
   // ------------------------------------------------------------------
-  // Imagem para baixar (desenhada em canvas, sem bibliotecas externas)
+  // Imagem para baixar: SVG montado aqui e rasterizado em 3x.
   // ------------------------------------------------------------------
-  function shareImage() {
+  function toDataURL(url) {
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+      return new Promise(function (ok, fail) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = fail; fr.readAsDataURL(b); });
+    });
+  }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  function buildShareSVG(fontData, photoData) {
     var res = state.result, v = state.view;
-    var winner = TRAD[v.winner];
+    var winner = TRAD[v.winner], theo = THEO[v.theo];
     var affOf = {}; res.ranking.forEach(function (r) { affOf[r.id] = r.aff; });
-    var W = 1080, H = 1350;
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
-    var P = { paper: '#f6f0e4', paper2: '#ece4d3', ink: '#211c16', ink2: '#574c40', rule: '#cbbda3', ruleS: '#8f8170', rubric: '#a8321f', user: '#a8321f', trad: '#1f5fa6', other: '#857868' };
-    var F = '"EB Garamond", Georgia, serif';
-    g.fillStyle = P.paper; g.fillRect(0, 0, W, H);
-    g.strokeStyle = P.ruleS; g.lineWidth = 1; g.strokeRect(40.5, 40.5, W - 81, H - 81); g.strokeRect(48.5, 48.5, W - 97, H - 97);
-    function text(t, x, y, font, color, align) { g.font = font; g.fillStyle = color; g.textAlign = align || 'left'; g.fillText(t, x, y); }
-    function spaced(t, x, y, size, color) {
-      g.font = '500 ' + size + 'px ' + F; g.fillStyle = color; g.textAlign = 'left';
-      var tw = 0, sp = size * 0.18; t.split('').forEach(function (ch) { tw += g.measureText(ch).width + sp; }); tw -= sp;
-      var cx = x - tw / 2; t.split('').forEach(function (ch) { g.fillText(ch, cx, y); cx += g.measureText(ch).width + sp; });
+    var P = { bg: '#ffffff', text: '#111111', muted: '#4d4d4d', line: '#e7e7ea', track: '#eceef2', mark: '#8a8f99', accent: '#2F5BFF', surface: '#f3f4f6' };
+    var W = 360, H = 640;
+    var svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('xmlns', SVGNS); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
+    var style = s('style', {}, svg);
+    style.textContent = (fontData ? '@font-face{font-family:"Geist";font-weight:100 900;src:url(' + fontData + ') format("woff2");}' : '') + 'text{font-family:"Geist",system-ui,sans-serif;}';
+    s('rect', { width: W, height: H, fill: P.bg }, svg);
+    function text(x, y, t, size, weight, color, anchor) { var e = s('text', { x: x, y: y, 'font-size': size, 'font-weight': weight, fill: color, 'text-anchor': anchor || 'start' }, svg); e.textContent = t; return e; }
+    text(24, 40, 'Afinidade teológica', 13, 600, P.text);
+    var defs = s('defs', {}, svg), clip = s('clipPath', { id: 'c' }, defs); s('circle', { cx: 180, cy: 128, r: 64 }, clip);
+    if (photoData) {
+      s('circle', { cx: 180, cy: 128, r: 64, fill: P.accent }, svg);
+      s('image', { href: photoData, x: 116, y: 64, width: 128, height: 128, 'clip-path': 'url(#c)', preserveAspectRatio: 'xMidYMid slice' }, svg);
+    } else {
+      s('circle', { cx: 180, cy: 128, r: 62.5, fill: P.surface, stroke: P.accent, 'stroke-width': 3 }, svg);
+      text(180, 144, initials(theo.name), 44, 700, P.text, 'middle');
     }
-    function fit(t, maxW, size, weight) { g.font = weight + ' ' + size + 'px ' + F; while (g.measureText(t).width > maxW && size > 30) { size -= 2; g.font = weight + ' ' + size + 'px ' + F; } return size; }
-    function wrap(t, x, y, maxW, lh, font, color, align) {
-      g.font = font; var words = t.split(' '), line = '', yy = y;
-      words.forEach(function (w) { var test = line ? line + ' ' + w : w; if (g.measureText(test).width > maxW && line) { text(line, x, yy, font, color, align); line = w; yy += lh; } else line = test; });
-      if (line) text(line, x, yy, font, color, align); return yy;
-    }
-    spaced('AFINIDADE TEOLÓGICA', W / 2, 130, 26, P.rubric);
+    text(180, 220, theo.name, 15, 600, P.text, 'middle');
+    text(180, 238, 'teólogo mais próximo · ' + pct(res.theologians[0].aff), 12, 400, P.muted, 'middle');
+    text(180, 278, v.unresolved ? 'Empate técnico' : 'Sua tradição mais próxima', 13, 400, P.muted, 'middle');
     var title = v.unresolved ? TRAD[res.tie.a].name + ' e ' + TRAD[res.tie.b].name : winner.name;
-    text(v.unresolved ? 'Empate técnico entre' : 'Tradição mais próxima', W / 2, 200, 'italic 400 36px ' + F, P.ink2, 'center');
-    var sz = fit(title, W - 200, 112, '500');
-    text(title, W / 2, 315, '500 ' + sz + 'px ' + F, P.ink, 'center');
-    var affTxt = v.unresolved ? pct(affOf[res.tie.a]) + ' e ' + pct(affOf[res.tie.b]) + ' de afinidade' : pct(affOf[winner.id]) + ' de afinidade';
-    text(affTxt, W / 2, 380, '400 42px ' + F, P.rubric, 'center');
-    g.fillStyle = P.ruleS; g.fillRect(140, 430, W - 280, 1);
-
-    // Radar (esquerda)
-    var cx = 300, cy = 735, R = 160, n = DIMS.length;
-    function ang(i) { return -Math.PI / 2 + i * 2 * Math.PI / n; }
-    function pt(i, val) { return [cx + R * val / 100 * Math.cos(ang(i)), cy + R * val / 100 * Math.sin(ang(i))]; }
-    function pathOf(vals) { g.beginPath(); vals.forEach(function (val, i) { var p = pt(i, val); if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); }
-    g.strokeStyle = P.rule; g.lineWidth = 1.5;
-    [25, 50, 75, 100].forEach(function (lv) { pathOf(DIMS.map(function () { return lv; })); g.stroke(); });
-    DIMS.forEach(function (_, i) { var p = pt(i, 100); g.beginPath(); g.moveTo(cx, cy); g.lineTo(p[0], p[1]); g.stroke(); });
-    C.dimensions.forEach(function (d, i) {
-      var a = ang(i), lr = R + 22, x = cx + lr * Math.cos(a), y = cy + lr * Math.sin(a), c = Math.cos(a), sn = Math.sin(a);
-      var al = c > 0.25 ? 'left' : (c < -0.25 ? 'right' : 'center');
-      var lines = d.radar, y0 = sn < -0.5 ? y - 8 - (lines.length - 1) * 28 : (sn > 0.5 ? y + 22 : y + 8 - (lines.length - 1) * 14);
-      lines.forEach(function (ln, j) { text(ln, x, y0 + j * 28, '400 26px ' + F, P.ink2, al); });
+    text(180, 318, title, title.length > 14 ? 28 : 38, 700, P.text, 'middle').setAttribute('letter-spacing', '-1');
+    text(180, 346, (v.unresolved ? pct(affOf[res.tie.a]) + ' e ' + pct(affOf[res.tie.b]) : pct(affOf[winner.id])) + ' de afinidade', 18, 600, P.text, 'middle');
+    var g = s('g', {}, svg);
+    radarInto(g, res.vector, winner, { cx: 180, cy: 438, R: 56, gap: 10, font: 11, grid: P.line, labelColor: P.muted, trad: P.text, accent: P.accent, bg: P.bg });
+    v.order.slice(0, 3).forEach(function (id, i) {
+      var y = 538 + i * 25, top = v.unresolved ? (id === res.tie.a || id === res.tie.b) : i === 0;
+      text(24, y, TRAD[id].name, 13, top ? 600 : 400, P.text);
+      text(336, y, pct(affOf[id]), 13, 600, P.text, 'end');
+      s('rect', { x: 24, y: y + 6, width: 312, height: 5, rx: 2.5, fill: P.track }, svg);
+      s('rect', { x: 24, y: y + 6, width: (312 * Math.max(0, affOf[id])).toFixed(1), height: 5, rx: 2.5, fill: top ? P.accent : P.mark }, svg);
     });
-    var uPlot = res.vector.map(function (x) { return x === null ? 50 : x; });
-    function series(vals, col, square) {
-      pathOf(vals); g.globalAlpha = 0.1; g.fillStyle = col; g.fill(); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 3.5; g.lineJoin = 'round'; g.stroke();
-      vals.forEach(function (val, i) {
-        var p = pt(i, val); g.fillStyle = col; g.strokeStyle = P.paper; g.lineWidth = 3;
-        g.beginPath(); if (square) g.rect(p[0] - 8, p[1] - 8, 16, 16); else g.arc(p[0], p[1], 8, 0, Math.PI * 2);
-        g.fill(); g.stroke();
-      });
-    }
-    series(winner.vector, P.trad, true);
-    series(uPlot, P.user, false);
-    // Legenda do radar
-    function lkey(x, y, col, label, square) {
-      g.strokeStyle = col; g.lineWidth = 3.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 44, y); g.stroke();
-      g.fillStyle = col; g.beginPath(); if (square) g.rect(x + 15, y - 7, 14, 14); else g.arc(x + 22, y, 7, 0, Math.PI * 2); g.fill();
-      text(label, x + 56, y + 9, '400 26px ' + F, P.ink2);
-    }
-    lkey(110, 1005, P.user, 'Você', false);
-    lkey(260, 1005, P.trad, winner.name, true);
-
-    // Ranking (direita)
-    var rx = 600, ry = 500, rw = 380;
-    text('As oito tradições', rx, ry, 'italic 400 30px ' + F, P.ink2);
-    var order = res.ranking.map(function (r) { return r.id; });
-    if (v.ctx && v.ctx.chosen && order[0] !== v.ctx.chosen) { order.splice(order.indexOf(v.ctx.chosen), 1); order.unshift(v.ctx.chosen); }
-    order.forEach(function (id, i) {
-      var y = ry + 58 + i * 60;
-      var top = v.unresolved ? (id === res.tie.a || id === res.tie.b) : i === 0;
-      text(TRAD[id].name, rx, y, (top ? '600 ' : '400 ') + '28px ' + F, P.ink);
-      text(pct(affOf[id]), rx + rw, y, (top ? '600 ' : '400 ') + '28px ' + F, P.ink, 'right');
-      g.fillStyle = P.paper2; g.fillRect(rx, y + 12, rw, 10);
-      g.fillStyle = top ? P.trad : P.other;
-      var bw = Math.max(0, affOf[id]) * rw;
-      g.beginPath(); g.moveTo(rx, y + 12); g.lineTo(rx + bw - 4, y + 12); g.arcTo(rx + bw, y + 12, rx + bw, y + 16, 4); g.lineTo(rx + bw, y + 18); g.arcTo(rx + bw, y + 22, rx + bw - 4, y + 22, 4); g.lineTo(rx, y + 22); g.closePath(); g.fill();
-    });
-
-    g.fillStyle = P.ruleS; g.fillRect(140, 1060, W - 280, 1);
-    var th = THEO[res.theologians[0].id];
-    text('Teólogo mais próximo', W / 2, 1115, 'italic 400 30px ' + F, P.ink2, 'center');
-    var tsz = fit(th.name + ', ' + pct(res.theologians[0].aff), W - 220, 46, '500');
-    text(th.name + ', ' + pct(res.theologians[0].aff), W / 2, 1170, '500 ' + tsz + 'px ' + F, P.ink, 'center');
-    wrap('Para começar: ' + th.work.title + ' (' + th.work.year + ')', W / 2, 1215, W - 240, 34, 'italic 400 28px ' + F, P.ink2, 'center');
-    text('O teste indica afinidade, não define a fé de ninguém.', W / 2, 1282, 'italic 400 26px ' + F, P.rubric, 'center');
-    return cv;
+    text(180, 626, 'O teste indica afinidade, não define a fé de ninguém.', 10.5, 400, P.muted, 'middle');
+    return svg;
   }
 
   function download() {
     var status = $('download-status');
     status.textContent = 'Gerando imagem…';
-    var ready = document.fonts && document.fonts.load ? Promise.all([
-      document.fonts.load('500 40px "EB Garamond"'), document.fonts.load('italic 400 40px "EB Garamond"'), document.fonts.load('600 40px "EB Garamond"')
-    ]) : Promise.resolve();
-    ready.catch(function () {}).then(function () {
-      var cv = shareImage();
-      cv.toBlob(function (blob) {
-        if (!blob) { status.textContent = 'Não foi possível gerar a imagem neste navegador.'; return; }
-        var url = URL.createObjectURL(blob);
-        var a = h('a', { href: url, download: 'afinidade-teologica.png' });
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-        status.textContent = 'Imagem gerada no seu aparelho: afinidade-teologica.png.';
-      }, 'image/png');
-    });
+    var theo = THEO[state.view.theo], src = photoOf(theo.id);
+    Promise.all([toDataURL('fonts/geist-latin.woff2').catch(function () { return null; }), src ? toDataURL(src).catch(function () { return null; }) : Promise.resolve(null)])
+      .then(function (d) {
+        var svg = buildShareSVG(d[0], d[1]);
+        var xml = new XMLSerializer().serializeToString(svg);
+        var url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' }));
+        var img = new Image();
+        img.onload = function () {
+          var SCALE = 3, cv = document.createElement('canvas');
+          cv.width = 360 * SCALE; cv.height = 640 * SCALE;
+          var ctx = cv.getContext('2d'); ctx.scale(SCALE, SCALE); ctx.drawImage(img, 0, 0, 360, 640);
+          URL.revokeObjectURL(url);
+          try {
+            cv.toBlob(function (blob) { save(blob, 'afinidade-teologica.png'); }, 'image/png');
+          } catch (e) { save(new Blob([xml], { type: 'image/svg+xml' }), 'afinidade-teologica.svg'); }
+        };
+        img.onerror = function () { status.textContent = 'Não foi possível gerar a imagem neste navegador.'; };
+        img.src = url;
+      });
+    function save(blob, name) {
+      var u = URL.createObjectURL(blob);
+      var a = h('a', { href: u, download: name }); document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+      status.textContent = 'Imagem salva: ' + name;
+    }
   }
 
   // ------------------------------------------------------------------
@@ -1536,28 +1050,27 @@ window.QUIZ_CONFIG = (function () {
   var root = document.documentElement;
   var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   function isDark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : darkQuery.matches; }
-  function syncThemeButton() {
-    var b = $('theme-toggle'); var d = isDark();
-    b.textContent = d ? 'Tema claro' : 'Tema escuro';
-    b.setAttribute('aria-pressed', d ? 'true' : 'false');
-    b.setAttribute('aria-label', d ? 'Mudar para tema claro' : 'Mudar para tema escuro');
+  function syncTheme() {
+    var b = $('theme-toggle'), d = isDark();
+    b.setAttribute('aria-label', d ? 'Ativar tema claro' : 'Ativar tema escuro');
+    root.classList.toggle('is-dark', d);
+    if (state.view && state.view.defined && state.screen === 'result') { drawRadar(state.result.vector, TRAD[state.view.winner]); }
   }
-  $('theme-toggle').addEventListener('click', function () { root.setAttribute('data-theme', isDark() ? 'light' : 'dark'); syncThemeButton(); });
-  if (darkQuery.addEventListener) darkQuery.addEventListener('change', syncThemeButton);
-  syncThemeButton();
+  $('theme-toggle').addEventListener('click', function () { root.setAttribute('data-theme', isDark() ? 'light' : 'dark'); syncTheme(); });
+  if (darkQuery.addEventListener) darkQuery.addEventListener('change', syncTheme);
+  syncTheme();
 
   buildOptions();
   $('btn-start').addEventListener('click', start);
   $('btn-back').addEventListener('click', back);
   $('btn-next').addEventListener('click', next);
   $('btn-restart').addEventListener('click', restart);
-  $('btn-review').addEventListener('click', function () { state.idx = state.order.length - 1; show('quiz'); renderQuestion(); });
   $('btn-download').addEventListener('click', download);
+  $('tie-none').addEventListener('click', function () { chooseTie(null); });
 
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (state.screen === 'quiz') {
       var opt = C.scale.filter(function (o) { return o.key === e.key; })[0];
       if (opt) { e.preventDefault(); answer(opt.value); return; }
@@ -1565,14 +1078,13 @@ window.QUIZ_CONFIG = (function () {
       if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); back(); return; }
       if (e.key === 'ArrowRight' || (e.key === 'Enter' && tag !== 'BUTTON')) { e.preventDefault(); next(); return; }
     } else if (state.screen === 'tie') {
-      var btns = document.querySelectorAll('#tie-options .opt');
+      var btns = document.querySelectorAll('#tie-options .choice');
       if (e.key === '1' || e.key === '2') { e.preventDefault(); btns[Number(e.key) - 1].click(); }
-      else if (e.key === '0') { e.preventDefault(); btns[2].click(); }
+      else if (e.key === '0') { e.preventDefault(); $('tie-none').click(); }
     }
   });
 
   window.Afinidade = Object.freeze({ Score: Score, config: C, _state: function () { return state; } });
-  state.screen = 'intro';
 })();
 </script>
 </body>
