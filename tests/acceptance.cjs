@@ -93,7 +93,7 @@ function flatPicks(cfg) {
 async function playThroughUI(page, picks, mode) {
   const widths = [];
   await page.click('#btn-start');
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < Object.keys(picks).length; i++) {
     await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.screen === 'quiz' && !s.busy; });
     const qid = await page.getAttribute('#q-text', 'data-qid');
     widths.push(await overflow(page));
@@ -190,8 +190,8 @@ function webpSize(buf) {
   const { ctx: c0, page: p0, errors: e0 } = await open(browser);
   const cfg = await p0.evaluate(() => JSON.parse(JSON.stringify(window.Afinidade.config)));
   const TIDS = cfg.traditions.map((t) => t.id);
-  check('Configuração separada: 20 perguntas, 4 por eixo, 4 ou 5 alternativas em passos de 25, com alternativas dos dois lados do centro',
-    cfg.questions.length === 20 && cfg.dimensions.every((d) => cfg.questions.filter((q) => q.dim === d.id).length === 4) &&
+  check('Configuração separada: 25 perguntas, 5 por eixo, 4 ou 5 alternativas em passos de 25, com alternativas dos dois lados do centro',
+    cfg.questions.length === 25 && cfg.dimensions.every((d) => cfg.questions.filter((q) => q.dim === d.id).length === 5 && d.levels.length === 5 && d.low && d.high) &&
     cfg.questions.every((q) => q.direction === 1 && q.options.length >= 4 && q.options.length <= 5 &&
       q.options.every((o) => [0, 25, 50, 75, 100].includes(o.v)) && q.options.some((o) => o.v < 50) && q.options.some((o) => o.v > 50) &&
       new Set(q.options.map((o) => o.text)).size === q.options.length));
@@ -214,36 +214,49 @@ function webpSize(buf) {
   check(`Desempates: ${cfg.tiebreakers.length} pares (esperado 28, todos distintos)`,
     cfg.tiebreakers.length === 28 && new Set(cfg.tiebreakers.map((t) => t.pair.slice().sort().join())).size === 28);
 
-  // Regressão: o núcleo de cálculo é o mesmo texto da versão publicada, com os mesmos vetores e limites.
-  // As perguntas mudaram de formato; para comparar resultados, cada resposta nova (posição no eixo) é
-  // convertida para a afirmação antiga de mesmo id: direta recebe v, invertida recebe 100 - v.
+  // Regressão: o núcleo de cálculo é o mesmo texto da versão publicada e os vetores são os mesmos,
+  // com o eixo E refletido (100 - v): a leitura literal passou a ser o 100. Refletir um eixo para
+  // respostas e vetores ao mesmo tempo não muda nenhuma distância, logo nenhuma afinidade.
   if (baselineHtml) {
     const core = (html) => { const m = html.match(/ {2}var Score = \{[\s\S]*?\n {2}\};\n/); return m ? m[0] : null; };
     const coreNew = core(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), coreOld = core(baselineHtml);
     check(`Núcleo de cálculo (Score) com texto idêntico ao da versão ${BASELINE_COMMIT}`, !!coreNew && coreNew === coreOld, coreNew ? `${coreNew.length} caracteres` : 'não encontrado');
     const { ctx: cb, page: pb } = await open(browser, {}, '/__baseline.html');
     const oldCfg = await pb.evaluate(() => JSON.parse(JSON.stringify(window.Afinidade.config)));
+    await cb.close();
+    const flipE = (v) => v.map((x, i) => (i === 4 ? 100 - x : x));
     const sameData =
       JSON.stringify(oldCfg.settings) === JSON.stringify(cfg.settings) &&
-      JSON.stringify(oldCfg.traditions.map((t) => [t.id, t.vector, t.original])) === JSON.stringify(cfg.traditions.map((t) => [t.id, t.vector, t.original])) &&
-      JSON.stringify(oldCfg.theologians.map((t) => [t.id, t.vector])) === JSON.stringify(cfg.theologians.map((t) => [t.id, t.vector])) &&
-      JSON.stringify(oldCfg.questions.map((q) => [q.id, q.dim])) === JSON.stringify(cfg.questions.map((q) => [q.id, q.dim])) &&
+      JSON.stringify(oldCfg.traditions.map((t) => [t.id, flipE(t.vector), flipE(t.original)])) === JSON.stringify(cfg.traditions.map((t) => [t.id, t.vector, t.original])) &&
+      JSON.stringify(oldCfg.theologians.map((t) => [t.id, flipE(t.vector)])) === JSON.stringify(cfg.theologians.map((t) => [t.id, t.vector])) &&
       JSON.stringify(oldCfg.tiebreakers.map((t) => t.pair)) === JSON.stringify(cfg.tiebreakers.map((t) => t.pair));
-    check(`Vetores, ids e eixos das perguntas, pares de desempate e limites idênticos aos da versão ${BASELINE_COMMIT}`, sameData);
-    const oldDir = Object.fromEntries(oldCfg.questions.map((q) => [q.id, q.direction]));
+    check(`Vetores das tradições e dos teólogos (eixo E refletido), pares de desempate e limites iguais aos da versão ${BASELINE_COMMIT}`, sameData);
+  } else check('Regressão do cálculo: versão de referência disponível no git', false);
+  {
+    // Conferência independente: refaz médias e afinidades fora da página, com o eixo E nos dois sentidos.
     const samples = []; let seed = 99;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
     for (let n = 0; n < 3000; n++) {
       const pk = {}; cfg.questions.forEach((q) => { pk[q.id] = rnd() < 0.12 ? null : Math.floor(rnd() * q.options.length); }); samples.push(toAnswers(cfg, pk));
     }
     cfg.traditions.forEach((t) => samples.push(...[syntheticPersona(cfg, t.id), syntheticNearest(cfg, t.vector), syntheticPrecise(cfg, t.vector)].map((pk) => toAnswers(cfg, pk))));
-    const asOld = samples.map((a) => Object.fromEntries(Object.entries(a).map(([id, v]) => [id, v === null ? null : (oldDir[id] === 1 ? v : 100 - v)])));
-    const run = (pg, S) => pg.evaluate((S) => S.map((a) => { const r = window.Afinidade.Score.evaluate(a); const w = r.ranking ? window.Afinidade.config.traditions.find((t) => t.id === r.ranking[0].id) : null; return JSON.stringify([r, w ? window.Afinidade.Score.influence(a, w.vector) : null]); }), S);
-    const [o, nw] = [await run(pb, asOld), await run(p0, samples)];
-    const diff = o.filter((x, i) => x !== nw[i]).length;
-    check(`Cálculo idêntico ao da versão ${BASELINE_COMMIT} em ${samples.length} respondentes (afinidades, ranking, empate, teólogos, pesos)`, diff === 0, `${diff} divergências`);
-    await cb.close();
-  } else check('Regressão do cálculo: versão de referência disponível no git', false);
+    const out = await p0.evaluate((S) => S.map((a) => window.Afinidade.Score.evaluate(a)), samples);
+    let checked = 0, bad = 0;
+    samples.forEach((a, n) => {
+      const r = out[n]; if (!r.status.defined) return;
+      const u = cfg.dimensions.map((d) => { const vs = cfg.questions.filter((q) => q.dim === d.id).map((q) => a[q.id]).filter((v) => v !== null); return vs.length ? vs.reduce((x, y) => x + y, 0) / vs.length : null; });
+      const k = u.filter((x) => x !== null).length;
+      const aff = (uu, vec) => 1 - Math.sqrt(uu.reduce((s, x, i) => (x === null ? s : s + (x - vec[i]) ** 2), 0)) / (100 * Math.sqrt(k));
+      const uFlip = u.map((x, i) => (i === 4 && x !== null ? 100 - x : x));
+      r.ranking.forEach((x, j) => {
+        const vec = cfg.traditions.find((t) => t.id === x.id).vector;
+        checked++;
+        if (Math.abs(x.aff - aff(u, vec)) > 1e-9 || Math.abs(x.aff - aff(uFlip, flipE(vec))) > 1e-9 || (j > 0 && r.ranking[j - 1].aff < x.aff)) bad++;
+      });
+    });
+    check(`Afinidades refeitas fora da página em ${samples.length} respondentes, iguais com o eixo E em qualquer sentido (${checked} valores)`, bad === 0, `${bad} divergências`);
+  }
+  function flipE(v) { return v.map((x, i) => (i === 4 ? 100 - x : x)); }
 
   const synth = [];
   const tname = (id) => cfg.traditions.find((x) => x.id === id).name;
@@ -263,7 +276,8 @@ function webpSize(buf) {
   const fill = (v) => Object.fromEntries(ids.map((id) => [id, v]));
   const midOrUnsure = Object.fromEntries(cfg.questions.map((q) => { const i = q.options.findIndex((o) => o.v === 50); return [q.id, i < 0 ? null : i]; }));
   const fewAnswered = Object.fromEntries(cfg.questions.map((q, i) => [q.id, i < 5 ? syntheticPersona(cfg, 'cat')[q.id] : null]));
-  const isolated = { ...midOrUnsure, A1: cfg.questions[0].options.findIndex((o) => o.v === 100), G1: cfg.questions[4].options.findIndex((o) => o.v === 0) };
+  const qById = (id) => cfg.questions.find((q) => q.id === id);
+  const isolated = { ...midOrUnsure, A1: qById('A1').options.findIndex((o) => o.v === 100), G1: qById('G1').options.findIndex((o) => o.v === 0) };
   for (const [name, picks, reason] of [['tudo “não sei”', fill(null), 'few'], ['só cinco respostas, o resto “não sei”', fewAnswered, 'few'],
     ['só alternativas do centro do eixo, o resto “não sei”', midOrUnsure, null], ['centro com 2 opiniões isoladas', isolated, 'few'],
     ['respostas que se anulam em todos os eixos', flatPicks(cfg), 'flat']]) {
@@ -345,15 +359,25 @@ function webpSize(buf) {
     const shown = await page.$$eval('#decisive li', (els) => els.map((li) => li.querySelector('.m').textContent.replace(/^Sua resposta: /, '')));
     const allOpts = new Set(cfg.questions.flatMap((q) => q.options.map((o) => o.text)));
     const decisiveOk = shown.length === 3 && shown.every((s) => allOpts.has(s));
+    // Régua por eixo: polos escritos, ponto seu e traço da tradição nas posições calculadas, e uma frase.
+    const prof = await page.evaluate(() => {
+      const st = window.Afinidade._state(), C = window.Afinidade.config, trad = C.traditions.find((x) => x.id === st.view.winner);
+      return [...document.querySelectorAll('#axes .axis')].map((li, i) => {
+        const tr = li.querySelector('.axis__track').getBoundingClientRect(), pos = (sel) => { const e = li.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return ((r.left + r.width / 2) - tr.left) / tr.width * 100; };
+        return { u: st.result.vector[i], t: trad.vector[i], you: pos('.axis__you'), them: pos('.axis__trad'), poles: [...li.querySelectorAll('.axis__poles span')].map((s) => s.textContent), text: li.querySelector('.axis__text').textContent };
+      });
+    });
+    const profileOk = prof.length === 5 && prof.every((a) => a.poles.length === 2 && a.poles.every(Boolean) && a.text.length > 20 &&
+      Math.abs(a.them - a.t) < 1 && (a.u === null ? a.you === null : Math.abs(a.you - a.u) < 1));
     widths.push(introW, resW);
     const worst = Math.max(...widths.map((w) => w.scrollWidth - w.width));
     maxScroll = Math.max(maxScroll, worst);
-    check(`Interface (${mode}) ${t.name}: resultado “${title}”`, title === t.name && fold.every(Boolean) && closed && top3 === 3 && infl === 3 && decisiveOk && avatarOk,
-      `teólogo: ${theo} (${cfg.photos[theoId] ? 'retrato' : 'iniciais'}); 1ª tela completa: ${fold.every(Boolean)}; detalhes fechados: ${closed}${tieSeen ? '; passou pelo desempate' : ''}; excesso horizontal ${worst}px`);
+    check(`Interface (${mode}) ${t.name}: resultado “${title}”`, title === t.name && fold.every(Boolean) && closed && top3 === 3 && infl === 3 && decisiveOk && profileOk && avatarOk,
+      `leitura bíblica: você ${Math.round(prof[4].u)}, tradição ${prof[4].t}; teólogo: ${theo} (${cfg.photos[theoId] ? 'retrato' : 'iniciais'}); 1ª tela completa: ${fold.every(Boolean)}; detalhes fechados: ${closed}${tieSeen ? '; passou pelo desempate' : ''}; excesso horizontal ${worst}px`);
     allErrors.push(...errors); allExternal.push(...external);
     await ctx.close();
   }
-  check('Sem rolagem horizontal em 375 px (abertura, 20 perguntas, desempate e resultado com detalhes abertos)', maxScroll <= 0, `excesso máximo ${maxScroll}px`);
+  check('Sem rolagem horizontal em 375 px (abertura, todas as perguntas, desempate e resultado com detalhes abertos)', maxScroll <= 0, `excesso máximo ${maxScroll}px`);
 
   // ---------------------------------------------------------------- 4. Indefinido pela interface
   for (const [name, picks] of [['respostas que se anulam', flatPicks(cfg)], ['tudo “não sei”', fill(null)]]) {
@@ -487,7 +511,7 @@ function webpSize(buf) {
     const order2 = await pg2.evaluate(() => window.Afinidade._state().optOrder);
     await cx2.close();
     const differs = cfg.questions.filter((q) => order2[q.id].join() !== st0.order[q.id].join()).length;
-    check(`Ordem das alternativas sorteada a cada visita (${differs} de 20 perguntas com ordem diferente entre duas visitas)`, differs >= 10);
+    check(`Ordem das alternativas sorteada a cada visita (${differs} de ${cfg.questions.length} perguntas com ordem diferente entre duas visitas)`, differs >= 12);
     await page.click('#btn-back');
     const fam = await page.evaluate(() => getComputedStyle(document.body).fontFamily + ' / ' + (document.fonts.check('18px Geist') ? 'carregada' : 'ausente'));
     check('Fonte Geist servida do próprio site', /Geist/.test(fam) && fam.endsWith('carregada'), fam);
@@ -508,6 +532,15 @@ function webpSize(buf) {
       og['og:image:width'] === '1200' && og['og:image:height'] === '630' && meta('name', 'twitter:card') === 'summary_large_image' &&
       isPng && pw === 1200 && ph === 630 && png.length < 300 * 1024 && res === 200,
       `${og['og:title']} · ${pw}x${ph}, ${(png.length / 1024).toFixed(0)} KiB`);
+  }
+
+  {
+    const pngSize = (f) => { const b = fs.readFileSync(path.join(ROOT, f)); return b.slice(1, 4).toString() === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+    const ok = ['index.html', 'creditos.html'].every((f) => { const hd = fs.readFileSync(path.join(ROOT, f), 'utf8').split('</head>')[0];
+      return hd.includes('<link rel="icon" href="favicon.svg" type="image/svg+xml">') && hd.includes('<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">') && hd.includes('<link rel="apple-touch-icon" href="apple-touch-icon.png">'); });
+    const svg = fs.readFileSync(path.join(ROOT, 'favicon.svg'), 'utf8');
+    check('Favicon: SVG, PNG 48×48 e ícone de 180×180 para iPhone, nas duas páginas', ok && /^<svg [^>]*viewBox="0 0 64 64"/.test(svg) &&
+      String(pngSize('favicon-48.png')) === '48,48' && String(pngSize('apple-touch-icon.png')) === '180,180');
   }
 
   check('Sem erro no console em nenhuma execução (inclui violações de CSP)', allErrors.length === 0, allErrors.slice(0, 5).join(' | '));

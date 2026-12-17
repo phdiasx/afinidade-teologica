@@ -96,6 +96,9 @@ def build_credits() -> None:
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>Créditos · Afinidade teológica</title>
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 {BASE_CSS}
 .credits {{ padding: 32px 0 96px; max-width: 760px; }}

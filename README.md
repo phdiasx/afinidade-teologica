@@ -1,6 +1,6 @@
 # Afinidade teológica
 
-Teste de 20 perguntas de múltipla escolha que estima a afinidade de quem responde com oito tradições cristãs (Católica, Ortodoxa, Luterana, Reformada, Wesleyana, Batista, Pentecostal e Liberal) e com 21 teólogos.
+Teste de 25 perguntas de múltipla escolha que estima a afinidade de quem responde com oito tradições cristãs (Católica, Ortodoxa, Luterana, Reformada, Wesleyana, Batista, Pentecostal e Liberal) e com 21 teólogos.
 
 O site é estático: `index.html`, `creditos.html`, a fonte em `fonts/` e os retratos em `img/`. Não há backend, cookies, armazenamento local nem rastreamento: crença religiosa é dado pessoal sensível (LGPD, art. 5º, II), então todo o cálculo acontece no navegador. A página declara uma Content-Security-Policy com `default-src 'none'` e libera só o próprio domínio para fonte, imagens e `fetch` (usado para montar a imagem de download); scripts só rodam se o hash SHA-256 estiver na política. A página de créditos não tem script nenhum.
 
@@ -13,7 +13,7 @@ Sem serifa (Geist, SIL Open Font License 1.1), fundo `#FFF`, texto `#111` e uma 
 - nenhum `opacity`, `filter`, `backdrop-filter` ou `text-shadow` em elementos visíveis;
 - gráficos em SVG; a imagem para baixar é um SVG de 360×640 rasterizado em 3x (1080×1920).
 
-Telas: início (título, frase, botão); pergunta (pergunta de até 15 palavras, quatro ou cinco alternativas de até 14 palavras em ordem sorteada, com atalhos de 1 a n no teclado pela posição na tela, "não sei" e progresso; cada pergunta entra deslizando no sentido da navegação); resultado (retrato do teólogo mais próximo, tradição e percentual; abaixo, radar e as três tradições mais próximas; quadrante, ranking completo e respostas decisivas em "Ver detalhes", fechado por padrão).
+Telas: início (título, frase, botão); pergunta (pergunta de até 15 palavras, quatro ou cinco alternativas de até 14 palavras em ordem sorteada, com atalhos de 1 a n no teclado pela posição na tela, "não sei" e progresso; cada pergunta entra deslizando no sentido da navegação); resultado (retrato do teólogo mais próximo, tradição, percentual e uma frase sobre a tradição; abaixo, uma régua por tema com os dois polos escritos, a sua posição, a da tradição e uma frase sobre cada uma; as três tradições mais próximas, com o tema que mais separa você da 2ª colocada; ranking completo, radar, quadrante e respostas decisivas em "Ver detalhes", fechado por padrão).
 
 ## Estrutura
 
@@ -26,6 +26,7 @@ Telas: início (título, frase, botão); pergunta (pergunta de até 15 palavras,
 | `fonts/geist-latin.woff2` | Geist, subconjunto latino, eixo de peso 100–900. |
 | `img/*.webp` | Retratos 800×800. |
 | `tools/portraits.py` | Busca, verificação de licença e tratamento dos retratos. |
+| `favicon.svg`, `favicon-48.png`, `apple-touch-icon.png`, `tools/favicon.cjs` | Ícone do site; os PNG saem do SVG com `node tools/favicon.cjs`. |
 | `og-image.png`, `tools/og.html`, `tools/og-image.cjs` | Imagem de prévia para links compartilhados (1200×630) e o modelo que a gera: `node tools/og-image.cjs`. |
 | `build.py` | Injeta CSS e retratos, grava os hashes dos scripts na CSP e gera `creditos.html`. |
 | `tests/acceptance.cjs` | Critérios de aceite num Chromium real (Playwright). |
@@ -38,15 +39,19 @@ Depois de editar `src/`, rode `python3 build.py`. Editar `index.html` à mão qu
 
 ## Modelo
 
-Cada eixo vai de 0 a 100 e tem quatro perguntas:
+Cada eixo vai de 0 a 100 e tem cinco perguntas:
 
 | Eixo | 0 | 100 |
 |---|---|---|
-| A Autoridade | só a Escritura | Escritura, Tradição e Magistério |
+| A Autoridade | só a Escritura, igreja local autônoma | Escritura, Tradição e Magistério, bispos em sucessão |
 | G Salvação | monergismo | sinergismo |
 | S Sacramentos | memorial | meio eficaz de graça |
 | D Dons espirituais | cessaram | plenamente atuais |
-| E Leitura bíblica | inerrância | histórico-crítica |
+| E Leitura bíblica | simbólica, histórico-crítica | ao pé da letra, sem erro |
+
+Em cada eixo, 100 é o polo que afirma mais: mais fontes de autoridade, mais participação humana, mais eficácia nos ritos, mais dons em ação, mais leitura literal. Até a versão de dezembro de 2026, o eixo E tinha o sentido contrário (0 = inerrância), e o radar, que desenha o 0 no centro, deixava esse eixo quase vazio para sete das oito tradições. O eixo foi refletido (100 − valor) nos vetores das tradições, dos teólogos e nas alternativas. Refletir um eixo nos dois lados da conta não muda nenhuma distância, então nenhum percentual mudou; os testes refazem as afinidades nos dois sentidos.
+
+As perguntas de Autoridade incluem governo da igreja (congregação, presbitério, sínodo, bispos) e sucessão apostólica; as de Leitura bíblica tratam separadamente da criação, de Jonas, dos milagres, de erros na Bíblia e de salvação universal.
 
 Cada alternativa tem uma posição no eixo (`v`: 0, 25, 50, 75 ou 100), que é o valor da resposta. O eixo é a média das respostas dadas; "não sei" sai da média. Afinidade = 1 − d / dmax, com d a distância euclidiana e dmax = 100·√k nos k eixos com resposta.
 
@@ -61,6 +66,8 @@ Cada alternativa descreve uma posição, não uma igreja, e nenhuma cita tradiç
 O núcleo de cálculo é o mesmo texto da versão `66e3920`. As perguntas têm `direction: 1`, então o valor de cada resposta entra direto na média.
 
 ### Vetores: proposta original e ajustes
+
+A tabela usa o sentido original do eixo E (100 = histórico-crítica); no código, E vale 100 menos o número da tabela.
 
 | Tradição | Original [A, G, S, D, E] | Usado | Motivo |
 |---|---|---|---|
@@ -83,7 +90,7 @@ python3 build.py
 node tests/acceptance.cjs
 ```
 
-Além dos critérios originais (respondente sintético de cada tradição em 1º lugar, perfil indefinido, desempate, sem erros no console, sem rolagem horizontal em 375 px), os testes conferem que o núcleo de cálculo tem o mesmo texto da versão `66e3920` e dá os mesmos resultados em mais de 3 mil respondentes (cada resposta convertida para o sentido da afirmação antiga de mesmo id), que cada tradição aparece numa única alternativa por pergunta, que os respondentes persona, mais próximo e preciso de cada tradição a põem em 1º lugar e que a prévia de compartilhamento (Open Graph) está completa; conferem também as regras de visual acima, os retratos e os créditos. Para incluir a auditoria WCAG, instale `axe-core` e aponte `AXE_PATH` para `axe.min.js`. As capturas (375 e 1440 px, claro e escuro) e o relatório JSON vão para `../capturas` (ou para `SHOTS`).
+Além dos critérios originais (respondente sintético de cada tradição em 1º lugar, perfil indefinido, desempate, sem erros no console, sem rolagem horizontal em 375 px), os testes conferem que o núcleo de cálculo tem o mesmo texto da versão `66e3920`, que os vetores são os mesmos (com E refletido), que as afinidades de mais de 3 mil respondentes batem com uma conta refeita fora da página, com E nos dois sentidos, que cada tradição aparece numa única alternativa por pergunta, que os respondentes persona, mais próximo e preciso de cada tradição a põem em 1º lugar que a régua de cada tema põe você e a tradição na posição certa, e que a prévia de compartilhamento (Open Graph) e o favicon estão completos; conferem também as regras de visual acima, os retratos e os créditos. Para incluir a auditoria WCAG, instale `axe-core` e aponte `AXE_PATH` para `axe.min.js`. As capturas (375 e 1440 px, claro e escuro) e o relatório JSON vão para `../capturas` (ou para `SHOTS`).
 
 ## Publicação
 

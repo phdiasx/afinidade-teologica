@@ -8,21 +8,24 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Vinte perguntas para estimar sua afinidade com oito tradições cristãs.">
+<meta name="description" content="Vinte e cinco perguntas para estimar sua afinidade com oito tradições cristãs.">
 <link rel="canonical" href="https://phdiasx.github.io/afinidade-teologica/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Afinidade teológica">
 <meta property="og:title" content="Com qual tradição cristã você tem mais afinidade?">
-<meta property="og:description" content="Vinte perguntas para estimar sua afinidade com oito tradições cristãs.">
+<meta property="og:description" content="Vinte e cinco perguntas para estimar sua afinidade com oito tradições cristãs.">
 <meta property="og:url" content="https://phdiasx.github.io/afinidade-teologica/">
 <meta property="og:image" content="https://phdiasx.github.io/afinidade-teologica/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Afinidade teológica: com qual tradição cristã você tem mais afinidade? 20 perguntas, 8 tradições, 21 teólogos.">
+<meta property="og:image:alt" content="Afinidade teológica: com qual tradição cristã você tem mais afinidade? 25 perguntas, 8 tradições, 21 teólogos.">
 <meta name="twitter:card" content="summary_large_image">
 <title>Afinidade teológica</title>
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /*@BASE_CSS@*/
@@ -95,11 +98,24 @@
 .theo-line { margin: 20px 0 0; font-size: 1.25rem; }
 .theo-line strong { font-weight: 600; }
 .hero .note { color: var(--muted); margin: 16px auto 0; max-width: 34ch; }
+.hero .desc { margin: 24px auto 0; max-width: 40ch; }
+.legend.legend--left { justify-content: flex-start; margin: 0 0 28px; }
+.legend svg { width: 22px; height: 22px; flex: none; }
+.after { margin: 20px 0 0; }
+.axes { list-style: none; margin: 0; padding: 0; display: grid; gap: 32px; }
+.axis__name { font-size: 1.125rem; font-weight: 600; margin: 0 0 10px; }
+.axis__track { position: relative; height: 36px; margin: 0 12px; }
+.axis__line { position: absolute; left: -12px; right: -12px; top: 15px; height: 6px; border-radius: 3px; background: var(--track); }
+.axis__trad { position: absolute; top: 0; box-sizing: border-box; width: 8px; height: 36px; margin-left: -4px; border: 2px solid var(--bg); border-radius: 4px; background: var(--text); }
+.axis__you { position: absolute; top: 6px; box-sizing: border-box; width: 24px; height: 24px; margin-left: -12px; border: 3px solid var(--bg); border-radius: 50%; background: var(--accent); }
+.axis__poles { display: flex; justify-content: space-between; gap: 16px; margin-top: 6px; color: var(--muted); }
+.axis__poles span:last-child { text-align: right; }
+.axis__text { margin: 10px 0 0; }
 .grid { display: grid; gap: 64px; }
 .block h2 { font-size: 1.5rem; letter-spacing: -.02em; font-weight: 600; margin: 0 0 20px; }
 .legend { display: flex; justify-content: center; gap: 24px; margin: 12px 0 0; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
-.chart .legend svg { width: 22px; height: 12px; flex: none; }
+.chart .legend svg { width: 22px; height: 22px; flex: none; }
 .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
 .bars li { display: grid; grid-template-columns: 1fr auto; row-gap: 8px; align-items: baseline; }
 .bars .name { font-weight: 500; }
@@ -159,7 +175,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
   .hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 56px; text-align: left; max-width: 880px; margin: 0 auto; padding: 48px 0 80px; }
   .avatar { width: 260px; height: 260px; margin: 0; }
   .avatar--initials { font-size: 96px; }
-  .hero .note { margin-left: 0; }
+  .hero .note, .hero .desc { margin-left: 0; }
   .grid { grid-template-columns: 1.1fr 1fr; gap: 80px; align-items: start; max-width: 1040px; margin: 0 auto; }
   .stage { justify-content: center; gap: 48px; padding-top: 0; }
   .result { padding-top: 24px; }
@@ -186,7 +202,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 
   <section class="screen intro" id="screen-intro" aria-labelledby="intro-title">
     <h1 id="intro-title" tabindex="-1">Com qual tradição cristã você tem mais afinidade?</h1>
-    <p class="lead">Responda a vinte perguntas em cinco minutos.</p>
+    <p class="lead">Responda a vinte e cinco perguntas em seis minutos.</p>
     <div><button type="button" class="btn btn--primary" id="btn-start">Começar</button></div>
   </section>
 
@@ -227,24 +243,23 @@ td.n, th.n { text-align: right; white-space: nowrap; }
         <p class="pct" id="result-pct"></p>
         <p class="theo-line" id="result-theo"></p>
         <p class="note" id="result-note" hidden></p>
+        <p class="desc" id="result-desc"></p>
       </div>
     </div>
 
     <div id="result-body">
       <div class="grid">
-        <section class="block" aria-labelledby="h-radar">
-          <h2 id="h-radar">Seu perfil</h2>
-          <figure class="chart" id="radar-fig">
-            <svg id="radar" role="img" aria-labelledby="radar-desc"></svg>
-            <div class="tip" id="radar-tip" hidden></div>
-            <figcaption class="legend" id="radar-legend"></figcaption>
-          </figure>
-          <p id="radar-desc" hidden></p>
+        <section class="block" aria-labelledby="h-profile">
+          <h2 id="h-profile">Seu perfil, tema por tema</h2>
+          <p class="legend legend--left" id="profile-legend"></p>
+          <ol class="axes" id="axes"></ol>
         </section>
         <div class="grid-col">
           <section class="block" aria-labelledby="h-top">
             <h2 id="h-top">Tradições mais próximas</h2>
             <ol class="bars" id="top3"></ol>
+            <p class="muted after" id="second-note"></p>
+            <p class="muted after">A porcentagem mede a distância entre as suas posições e as de cada tradição nos cinco temas: 100% seria coincidir em tudo.</p>
           </section>
           <section class="block theo" aria-labelledby="h-theo" style="margin-top:56px">
             <h2 id="h-theo"></h2>
@@ -265,13 +280,21 @@ td.n, th.n { text-align: right; white-space: nowrap; }
       <summary>Ver detalhes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
       <div class="more__body" id="more-body">
         <section id="sec-rank"><h3>Ranking completo</h3><ol class="bars bars--compact" id="rank"></ol></section>
+        <section id="sec-radar"><h3>Radar</h3>
+          <p class="muted" id="radar-poles"></p>
+          <figure class="chart" id="radar-fig">
+            <svg id="radar" role="img" aria-labelledby="radar-desc"></svg>
+            <div class="tip" id="radar-tip" hidden></div>
+            <figcaption class="legend" id="radar-legend"></figcaption>
+          </figure>
+          <p id="radar-desc" hidden></p>
+        </section>
         <section id="sec-quad"><h3>Mapa das tradições</h3>
           <p class="muted">Horizontal: Palavra e indivíduo (0) a Igreja e sacramento (100). Vertical: confessional (0) a revisionista (100).</p>
           <figure class="chart" id="quad-fig"><svg id="quad" role="img" aria-labelledby="quad-desc"></svg><div class="tip" id="quad-tip" hidden></div></figure>
           <p id="quad-desc" hidden></p>
         </section>
         <section id="sec-decisive"><h3>Respostas decisivas</h3><ol class="decisive" id="decisive"></ol></section>
-        <section id="sec-about"><h3 id="about-title"></h3><p id="about-text"></p></section>
         <section id="sec-values"><h3>Valores por eixo</h3><table id="values"></table></section>
         <section id="sec-method"><h3>Como calculamos</h3><div id="method"></div></section>
         <p><a href="creditos.html">Créditos das imagens e da fonte</a></p>
@@ -300,216 +323,278 @@ window.QUIZ_CONFIG = (function () {
     version: '3.0.0',
     settings: { tieThreshold: 5, minOpinative: 6, minDimensions: 3, minSignal: 7.5 },
     unsure: { label: 'Não sei', key: '0' },
+    // low/high: os dois polos, escritos na régua do resultado. levels: frase para a posição de
+    // quem respondeu, por faixa de 20 pontos. O eixo E tem 100 na leitura literal (ver README).
     dimensions: [
-      { id: 'A', name: 'Autoridade',       radar: ['Autoridade'],         low: 'só a Escritura',  high: 'Escritura, Tradição e Magistério' },
-      { id: 'G', name: 'Salvação',         radar: ['Salvação'],           low: 'obra só de Deus', high: 'cooperação humana' },
-      { id: 'S', name: 'Sacramentos',      radar: ['Sacramentos'],        low: 'memorial',        high: 'meio eficaz de graça' },
-      { id: 'D', name: 'Dons espirituais', radar: ['Dons'],               low: 'cessaram',        high: 'plenamente atuais' },
-      { id: 'E', name: 'Leitura bíblica',  radar: ['Leitura', 'bíblica'], low: 'inerrância',      high: 'histórico-crítica' }
+      { id: 'A', name: 'Autoridade', radar: ['Autoridade'], low: 'Só a Bíblia', high: 'Igreja e Tradição', levels: [
+        'A Bíblia é sua única autoridade, e cada igreja local decide por si.',
+        'A Bíblia decide, lida com as confissões de fé e com líderes eleitos.',
+        'Você pesa a Bíblia junto com a tradição, a razão e a experiência.',
+        'Você dá grande peso à Tradição antiga e aos bispos.',
+        'Para você, Bíblia, Tradição e o ensino dos bispos formam uma só autoridade.'] },
+      { id: 'G', name: 'Salvação', radar: ['Salvação'], low: 'Só Deus age', high: 'Deus e a pessoa', levels: [
+        'Para você, a salvação é obra só de Deus, do começo ao fim.',
+        'Deus salva só pela graça, mas você não diz que ele condena alguém de antemão.',
+        'Você fica entre a escolha soberana de Deus e a decisão humana.',
+        'Deus toma a iniciativa, e cada pessoa responde livremente.',
+        'Para você, a salvação é um caminho em que Deus e a pessoa agem juntos.'] },
+      { id: 'S', name: 'Sacramentos', radar: ['Sacramentos'], low: 'Símbolos', high: 'Meios de graça', levels: [
+        'Batismo e Ceia são, para você, atos de obediência e de memória.',
+        'Você vê os ritos sobretudo como símbolos da fé e da comunidade.',
+        'Para você, Deus usa batismo e Ceia para fortalecer a fé de quem crê.',
+        'Você vê nos ritos uma ação real de Deus e Cristo presente na Ceia.',
+        'Para você, batismo, Ceia e confissão de fato dão a graça de Deus.'] },
+      { id: 'D', name: 'Dons espirituais', radar: ['Dons'], low: 'Cessaram', high: 'Para buscar hoje', levels: [
+        'Para você, línguas, profecia e cura serviram ao início da Igreja.',
+        'Você vê os dons extraordinários com cautela e não os busca.',
+        'Você aceita os dons, mas põe o amor e a santidade acima deles.',
+        'Você crê que Deus dá dons e milagres hoje, com discernimento da Igreja.',
+        'Para você, línguas, profecia e cura são para hoje e devem ser buscadas.'] },
+      { id: 'E', name: 'Leitura bíblica', radar: ['Leitura', 'bíblica'], low: 'Simbólica', high: 'Ao pé da letra', levels: [
+        'Você lê muitos relatos como símbolos, à luz da história e da ciência.',
+        'Você aceita a crítica histórica, mas guarda o centro da fé.',
+        'Para você, a Bíblia não erra no que ensina, mas nem tudo nela é literal.',
+        'Você lê a Bíblia como história confiável, com atenção ao estilo de cada livro.',
+        'Você lê a Bíblia ao pé da letra e a considera sem nenhum erro.'] }
     ],
     // Cada pergunta tem alternativas que ocupam uma posição (v, de 0 a 100) no eixo dela.
     // like: tradições cuja posição típica a alternativa descreve. Cada tradição aparece em
     // exatamente uma alternativa por pergunta; o campo não é mostrado e não entra no cálculo
     // (serve para documentar e para os testes). A ordem das alternativas é sorteada na tela.
     questions: [
-      { id: 'A1', dim: 'A', text: 'Numa dúvida de fé, quem tem a palavra final?', options: [
-        { v: 0,   like: ['bat', 'pen'], text: 'A Bíblia, que qualquer cristão pode ler e entender.' },
-        { v: 25,  like: ['ref', 'lut'], text: 'A Bíblia, lida com a ajuda das confissões de fé da igreja.' },
-        { v: 50,  like: ['wes', 'lib'], text: 'A Bíblia, junto com a razão e a experiência.' },
-        { v: 75,  like: ['ort'],        text: 'A Tradição da Igreja, guardada pelos concílios e pelos santos.' },
-        { v: 100, like: ['cat'],        text: 'O ensino oficial da Igreja, que interpreta a Bíblia e a Tradição.' } ] },
-      { id: 'A2', dim: 'A', text: 'Qual o peso dos credos e concílios da Igreja antiga?', options: [
-        { v: 0,   like: ['bat', 'pen'],        text: 'Nenhum por si; só valem quando repetem a Bíblia.' },
-        { v: 25,  like: ['ref', 'lut', 'wes'], text: 'Resumem bem a fé, mas a Bíblia pode corrigi-los.' },
-        { v: 25,  like: ['lib'],               text: 'Refletem sua época e podem ser reinterpretados hoje.' },
-        { v: 100, like: ['cat', 'ort'],        text: 'Expressam a fé verdadeira de forma definitiva.' } ] },
-      { id: 'A3', dim: 'A', text: 'Quem pode interpretar a Bíblia com segurança?', options: [
-        { v: 0,   like: ['bat', 'pen'],        text: 'Qualquer cristão sincero, guiado pelo Espírito Santo.' },
-        { v: 25,  like: ['ref', 'lut', 'wes'], text: 'Cada cristão, com a ajuda de pastores bem preparados.' },
-        { v: 50,  like: ['lib'],               text: 'Cada um, usando a razão e o conhecimento atual.' },
-        { v: 75,  like: ['ort'],               text: 'A Igreja reunida, fiel ao que os santos sempre ensinaram.' },
-        { v: 100, like: ['cat'],               text: 'Os bispos da Igreja, que têm a palavra final.' } ] },
-      { id: 'A4', dim: 'A', text: 'Além da Bíblia, existe outra fonte de autoridade para a fé?', options: [
-        { v: 0,   like: ['bat', 'pen', 'ref'], text: 'Não. A Bíblia é a única regra de fé.' },
-        { v: 25,  like: ['lut'],               text: 'Não, mas a tradição antiga ajuda a ler bem a Bíblia.' },
-        { v: 50,  like: ['wes', 'lib'],        text: 'Sim: a razão e a experiência, ao lado da Bíblia.' },
-        { v: 75,  like: ['ort'],               text: 'Sim: a Tradição viva da Igreja, da qual a Bíblia faz parte.' },
-        { v: 100, like: ['cat'],               text: 'Sim: a Tradição e o ensino oficial da Igreja.' } ] },
+      // A · Autoridade e governo da igreja (0 = só a Bíblia, igreja local; 100 = Tradição e bispos)
+      { id: 'A1', dim: 'A', text: 'Dois cristãos leem o mesmo versículo de formas opostas. Quem resolve?', options: [
+        { v: 0,   like: ['bat', 'pen'], text: 'Cada um, estudando a Bíblia e orando com sinceridade.' },
+        { v: 25,  like: ['ref', 'lut'], text: 'A Bíblia explica a Bíblia, com a ajuda das confissões de fé.' },
+        { v: 50,  like: ['wes', 'lib'], text: 'A Bíblia, pesada junto com a razão, a experiência e a tradição.' },
+        { v: 75,  like: ['ort'],        text: 'A Igreja, pelo que os Padres e os concílios sempre ensinaram.' },
+        { v: 100, like: ['cat'],        text: 'Os bispos unidos ao papa, que interpretam com autoridade.' } ] },
+      { id: 'A2', dim: 'A', text: 'Quem deve decidir os rumos de uma igreja local?', options: [
+        { v: 0,   like: ['bat'],               text: 'A própria congregação, em assembleia, pelo voto dos membros.' },
+        { v: 25,  like: ['pen'],               text: 'O pastor que Deus levantou, com os obreiros que ele escolhe.' },
+        { v: 25,  like: ['ref'],               text: 'Um conselho de presbíteros eleitos, ligado a um presbitério regional.' },
+        { v: 50,  like: ['lut', 'wes', 'lib'], text: 'Sínodos ou bispos, junto com assembleias de pastores e leigos.' },
+        { v: 100, like: ['cat', 'ort'],        text: 'O bispo da região, sucessor dos apóstolos, a quem o padre obedece.' } ] },
+      { id: 'A3', dim: 'A', text: 'Bispos que sucedem os apóstolos são necessários para haver igreja verdadeira?', options: [
+        { v: 0,   like: ['bat', 'pen'], text: 'Não. Cada igreja local reconhece e separa seus próprios pastores.' },
+        { v: 25,  like: ['ref', 'lut'], text: 'Não. Basta que a igreja chame e ordene seus ministros com ordem.' },
+        { v: 50,  like: ['wes', 'lib'], text: 'Bispos ajudam a manter a unidade, mas não são indispensáveis.' },
+        { v: 100, like: ['cat', 'ort'], text: 'Sim. Sem essa sucessão não há padres nem sacramentos válidos.' } ] },
+      { id: 'A4', dim: 'A', text: 'Ensinos sobre Maria que não estão na Bíblia, como sua subida ao céu, são:', options: [
+        { v: 0,   like: ['ref', 'bat', 'pen'], text: 'Rejeitáveis: o que a Bíblia não ensina não obriga ninguém.' },
+        { v: 25,  like: ['lut', 'wes'],        text: 'Opiniões piedosas, que ninguém é obrigado a crer.' },
+        { v: 25,  like: ['lib'],               text: 'Símbolos de outra época, que ainda podem ter sentido espiritual.' },
+        { v: 75,  like: ['ort'],               text: 'Parte da fé que a Igreja guardou, mesmo sem definição formal.' },
+        { v: 100, like: ['cat'],               text: 'Verdades definidas pela Igreja, que todo fiel deve crer.' } ] },
+      { id: 'A5', dim: 'A', text: 'Quem definiu quais livros fazem parte da Bíblia?', options: [
+        { v: 0,   like: ['ref', 'bat', 'pen', 'wes'], text: 'Deus os inspirou; a igreja só reconheceu o que já era Palavra.' },
+        { v: 25,  like: ['lut'],                      text: 'A igreja os reconheceu; os apócrifos são bons de ler, sem valor de doutrina.' },
+        { v: 50,  like: ['lib'],                      text: 'Um longo processo histórico, feito de escolhas humanas.' },
+        { v: 75,  like: ['ort'],                      text: 'A Igreja, pela Tradição, sem uma lista fechada por um único decreto.' },
+        { v: 100, like: ['cat'],                      text: 'A Igreja, com autoridade de Cristo, que fixou a lista para sempre.' } ] },
 
-      { id: 'G1', dim: 'G', text: 'Como uma pessoa passa a crer em Deus?', options: [
-        { v: 0,   like: ['ref'],        text: 'Deus muda o coração de quem escolheu, e então a pessoa crê.' },
-        { v: 25,  like: ['lut'],        text: 'Só a graça de Deus gera a fé; sozinha, ninguém consegue crer.' },
-        { v: 75,  like: ['bat', 'pen'], text: 'Ouve o Evangelho e decide, livremente, aceitar Jesus.' },
-        { v: 75,  like: ['wes', 'cat'], text: 'Deus a ajuda primeiro, e ela coopera livremente com essa ajuda.' },
-        { v: 100, like: ['ort', 'lib'], text: 'Num caminho de toda a vida, em que Deus e a pessoa agem juntos.' } ] },
-      { id: 'G2', dim: 'G', text: 'Quem foi salvo de verdade pode perder a salvação?', options: [
-        { v: 0,   like: ['ref', 'bat'],        text: 'Não. Quem Deus salvou, ele guarda até o fim.' },
-        { v: 50,  like: ['lib'],               text: 'Deus não desiste de ninguém; no fim, seu amor alcança todos.' },
-        { v: 75,  like: ['lut', 'wes', 'pen'], text: 'Pode, se abandonar a fé por escolhas persistentes.' },
-        { v: 100, like: ['cat', 'ort'],        text: 'Pode; pecados graves rompem com Deus até haver arrependimento.' } ] },
+      // G · Salvação (0 = obra só de Deus; 100 = Deus e a pessoa cooperam)
+      { id: 'G1', dim: 'G', text: 'Por quem Jesus morreu na cruz?', options: [
+        { v: 0,   like: ['ref'],                      text: 'Pelos escolhidos; para eles, sua morte garante a salvação.' },
+        { v: 25,  like: ['lut'],                      text: 'Por todos, mas só crê quem Deus, por graça, leva à fé.' },
+        { v: 75,  like: ['bat', 'pen', 'wes', 'cat'], text: 'Por todos, e cada pessoa pode aceitar ou recusar a salvação.' },
+        { v: 75,  like: ['lib'],                      text: 'Por todos; sua morte revela o amor de Deus, não paga uma dívida.' },
+        { v: 100, like: ['ort'],                      text: 'Por todos, para unir a humanidade à vida de Deus, com nossa cooperação.' } ] },
+      { id: 'G2', dim: 'G', text: 'Alguém se converte de verdade, mas anos depois abandona a fé. O que houve?', options: [
+        { v: 0,   like: ['ref'],               text: 'Nunca foi salvo de verdade; quem Deus salva persevera até o fim.' },
+        { v: 25,  like: ['bat'],               text: 'Continua salvo; a salvação, uma vez recebida, não se perde.' },
+        { v: 75,  like: ['lut', 'wes', 'pen'], text: 'Perdeu a salvação, mas pode voltar se se arrepender.' },
+        { v: 75,  like: ['lib'],               text: 'Salvação não é um título que se perde, é um jeito de viver.' },
+        { v: 100, like: ['cat', 'ort'],        text: 'Rompeu com a graça; o arrependimento e a confissão podem restaurá-lo.' } ] },
       { id: 'G3', dim: 'G', text: 'Deus escolheu, antes da criação, quem seria salvo?', options: [
-        { v: 0,   like: ['ref'],               text: 'Sim, por pura graça, sem depender do que cada um faria.' },
-        { v: 25,  like: ['lut'],               text: 'Escolheu quem salvar, mas não destinou ninguém à perdição.' },
-        { v: 50,  like: ['cat'],               text: 'É um mistério: Deus escolhe, e nossa liberdade continua real.' },
+        { v: 0,   like: ['ref'],               text: 'Sim, sem olhar nada na pessoa, e deixou os demais em seus pecados.' },
+        { v: 25,  like: ['lut'],               text: 'Escolheu os seus por graça, mas não destinou ninguém à condenação.' },
+        { v: 50,  like: ['cat'],               text: 'É um mistério: Deus escolhe, e a liberdade humana continua real.' },
         { v: 75,  like: ['wes', 'bat', 'pen'], text: 'Escolheu os que ele já sabia que iriam crer.' },
         { v: 100, like: ['ort', 'lib'],        text: 'Não. Deus quer salvar todos, e cada um responde livremente.' } ] },
-      { id: 'G4', dim: 'G', text: 'As boas obras têm algum papel na salvação?', options: [
-        { v: 0,   like: ['ref', 'lut', 'bat'], text: 'Nenhum. Somos salvos só pela fé; as obras são fruto dela.' },
-        { v: 75,  like: ['wes', 'pen'],        text: 'Não salvam, mas sem uma vida santa ninguém segue salvo.' },
-        { v: 75,  like: ['cat'],               text: 'Sim; feitas com a graça de Deus, fazem crescer na salvação.' },
-        { v: 75,  like: ['lib'],               text: 'Viver o amor e a justiça é o que realmente importa.' },
-        { v: 100, like: ['ort'],               text: 'Salvação é transformação; oração, jejum e esforço fazem parte dela.' } ] },
+      { id: 'G4', dim: 'G', text: 'Como uma pessoa passa a crer em Jesus?', options: [
+        { v: 0,   like: ['ref'],        text: 'Deus muda o coração primeiro; só então ela consegue crer.' },
+        { v: 25,  like: ['lut'],        text: 'O Espírito cria a fé pela Palavra e pelo batismo; ninguém decide sozinho.' },
+        { v: 75,  like: ['bat', 'pen'], text: 'Ouve o Evangelho e decide, livremente, aceitar Jesus como Salvador.' },
+        { v: 75,  like: ['wes', 'cat'], text: 'A graça de Deus chega primeiro, e a pessoa coopera livremente.' },
+        { v: 100, like: ['ort', 'lib'], text: 'Num caminho de toda a vida, em que Deus e a pessoa agem juntos.' } ] },
+      { id: 'G5', dim: 'G', text: 'O que torna alguém justo diante de Deus?', options: [
+        { v: 0,   like: ['ref', 'lut', 'bat'], text: 'Só a fé: Deus credita a justiça de Cristo a quem crê.' },
+        { v: 75,  like: ['wes', 'pen'],        text: 'A fé em Cristo, que precisa continuar numa vida santa.' },
+        { v: 75,  like: ['cat'],               text: 'A graça que transforma por dentro e cresce com as boas obras.' },
+        { v: 75,  like: ['lib'],               text: 'Uma vida de amor e justiça; Deus olha a vida, não a doutrina.' },
+        { v: 100, like: ['ort'],               text: 'A união com Deus, que vai transformando a pessoa ao longo da vida.' } ] },
 
+      // S · Sacramentos (0 = símbolos e memória; 100 = meios reais de graça)
       { id: 'S1', dim: 'S', text: 'O que acontece no batismo?', options: [
-        { v: 0,   like: ['bat', 'pen'],        text: 'A pessoa dá testemunho público de que já foi salva.' },
+        { v: 0,   like: ['bat', 'pen'],        text: 'A pessoa testemunha em público que já foi salva.' },
         { v: 25,  like: ['lib'],               text: 'A pessoa é acolhida na comunidade, num gesto simbólico.' },
-        { v: 50,  like: ['ref', 'wes'],        text: 'Deus marca a pessoa com o sinal da sua promessa, recebida pela fé.' },
-        { v: 100, like: ['cat', 'ort', 'lut'], text: 'Deus de fato perdoa os pecados e dá nova vida.' } ] },
-      { id: 'S2', dim: 'S', text: 'O que acontece na Ceia do Senhor (a comunhão)?', options: [
-        { v: 0,   like: ['bat', 'pen'], text: 'Lembramos o sacrifício de Jesus; pão e vinho são símbolos.' },
-        { v: 25,  like: ['lib'],        text: 'A comunidade celebra sua união e o exemplo de Jesus.' },
-        { v: 50,  like: ['ref', 'wes'], text: 'Cristo está presente pelo Espírito e é recebido pela fé.' },
-        { v: 75,  like: ['lut'],        text: 'Cristo está realmente no pão e no vinho, que continuam pão e vinho.' },
-        { v: 100, like: ['cat', 'ort'], text: 'O pão e o vinho se tornam o corpo e o sangue de Cristo.' } ] },
-      { id: 'S3', dim: 'S', text: 'Qual o papel de ritos como o batismo e a Ceia?', options: [
-        { v: 0,   like: ['bat', 'pen'],        text: 'São atos de obediência; a graça vem pela fé pessoal.' },
-        { v: 25,  like: ['lib'],               text: 'São símbolos que expressam a fé e unem a comunidade.' },
-        { v: 50,  like: ['ref', 'wes'],        text: 'São meios que Deus usa para fortalecer a fé de quem crê.' },
-        { v: 100, like: ['cat', 'ort', 'lut'], text: 'São canais pelos quais Deus realmente dá sua graça.' } ] },
-      { id: 'S4', dim: 'S', text: 'Faz sentido batizar bebês?', options: [
-        { v: 0,   like: ['bat', 'pen'],        text: 'Não. O batismo é para quem já pode crer e decidir.' },
-        { v: 25,  like: ['lib'],               text: 'Pode ser uma bela cerimônia de acolhida na comunidade.' },
+        { v: 50,  like: ['ref', 'wes'],        text: 'Deus sela sua promessa, que a pessoa recebe pela fé.' },
+        { v: 100, like: ['cat', 'ort', 'lut'], text: 'Deus de fato lava os pecados e dá nova vida.' } ] },
+      { id: 'S2', dim: 'S', text: 'Na Ceia, depois da oração, o que é o pão?', options: [
+        { v: 0,   like: ['bat', 'pen'], text: 'Continua sendo pão, um símbolo para lembrar o corpo de Jesus.' },
+        { v: 25,  like: ['lib'],        text: 'Um sinal de partilha e de união da comunidade.' },
+        { v: 50,  like: ['ref', 'wes'], text: 'Pão, mas por ele o Espírito nos une ao Cristo vivo, pela fé.' },
+        { v: 75,  like: ['lut'],        text: 'Pão e, ao mesmo tempo, o verdadeiro corpo de Cristo.' },
+        { v: 100, like: ['cat', 'ort'], text: 'O corpo de Cristo; o pão deixa de ser pão.' } ] },
+      { id: 'S3', dim: 'S', text: 'Faz sentido batizar um bebê?', options: [
+        { v: 0,   like: ['bat', 'pen'],        text: 'Não. Só deve ser batizado quem já crê e pode decidir.' },
+        { v: 25,  like: ['lib'],               text: 'Pode ser uma bela acolhida da criança na comunidade.' },
         { v: 50,  like: ['ref', 'wes'],        text: 'Sim, como sinal de que a criança pertence ao povo de Deus.' },
         { v: 100, like: ['cat', 'ort', 'lut'], text: 'Sim, porque nele Deus dá sua graça também à criança.' } ] },
+      { id: 'S4', dim: 'S', text: 'Você cometeu um pecado grave. Como recebe o perdão?', options: [
+        { v: 0,   like: ['bat', 'pen'], text: 'Confessando direto a Deus, sem nenhum intermediário humano.' },
+        { v: 25,  like: ['lib'],        text: 'Reconhecendo o erro e reparando o mal que causou.' },
+        { v: 50,  like: ['ref', 'wes'], text: 'Confessando a Deus; abrir-se com um irmão de confiança também ajuda.' },
+        { v: 75,  like: ['lut'],        text: 'Posso confessar a um pastor, que me anuncia o perdão de Cristo.' },
+        { v: 100, like: ['cat', 'ort'], text: 'Confessando a um sacerdote, que dá a absolvição em nome de Cristo.' } ] },
+      { id: 'S5', dim: 'S', text: 'Com que frequência a igreja deveria celebrar a Ceia?', options: [
+        { v: 0,   like: ['bat', 'pen'],        text: 'De vez em quando; ela é uma lembrança, não o centro do culto.' },
+        { v: 25,  like: ['lib'],               text: 'Como a comunidade achar melhor; o que importa é o sentido.' },
+        { v: 50,  like: ['ref', 'wes'],        text: 'Com frequência, porque por ela Deus fortalece a fé.' },
+        { v: 100, like: ['cat', 'ort', 'lut'], text: 'Todo domingo: ela é o centro do culto.' } ] },
 
-      { id: 'D1', dim: 'D', text: 'Dons como falar em línguas e profetizar existem hoje?', options: [
-        { v: 0,   like: ['ref'],               text: 'Não. Serviram ao início da Igreja e cessaram.' },
-        { v: 25,  like: ['lut', 'bat', 'lib'], text: 'Talvez existam, mas não são essenciais nem algo a buscar.' },
-        { v: 50,  like: ['wes'],               text: 'Sim, mas o fruto do Espírito, como o amor, importa mais.' },
-        { v: 75,  like: ['cat', 'ort'],        text: 'Sim; Deus os dá a algumas pessoas, e a Igreja discerne.' },
-        { v: 100, like: ['pen'],               text: 'Sim, e todo cristão deve buscá-los.' } ] },
-      { id: 'D2', dim: 'D', text: 'Quando a igreja ora por um doente, o que se pode esperar?', options: [
-        { v: 0,   like: ['ref', 'lib'], text: 'Conforto e força; curas milagrosas não são o esperado hoje.' },
-        { v: 25,  like: ['lut', 'bat'], text: 'Que Deus aja como quiser, em geral por médicos e remédios.' },
-        { v: 50,  like: ['wes'],        text: 'Deus pode curar e às vezes cura; oramos com fé e humildade.' },
-        { v: 75,  like: ['cat', 'ort'], text: 'Curas milagrosas acontecem, e a Igreja reconhece algumas delas.' },
-        { v: 100, like: ['pen'],        text: 'Uma cura milagrosa; isso faz parte da fé.' } ] },
-      { id: 'D3', dim: 'D', text: 'Deus fala hoje por sonhos, visões ou profecias?', options: [
-        { v: 0,   like: ['ref'],               text: 'Não. Deus fala hoje pela Bíblia, e ela basta.' },
-        { v: 25,  like: ['lut', 'bat', 'lib'], text: 'É raro, e tudo isso deve ser visto com desconfiança.' },
-        { v: 50,  like: ['wes'],               text: 'Pode falar, mas o comum é guiar pela Bíblia e pela consciência.' },
-        { v: 75,  like: ['cat', 'ort'],        text: 'Sim, sobretudo a pessoas de muita oração, e a Igreja avalia.' },
-        { v: 100, like: ['pen'],               text: 'Sim, e isso deve ser comum na vida da igreja.' } ] },
-      { id: 'D4', dim: 'D', text: 'O que é ser cheio do Espírito Santo?', options: [
-        { v: 0,   like: ['ref', 'lut', 'bat'], text: 'Viver em obediência à Palavra; não há experiência extra.' },
-        { v: 25,  like: ['lib'],               text: 'Viver com amor e compromisso com a justiça.' },
-        { v: 50,  like: ['wes'],               text: 'Uma experiência de santificação que purifica o coração.' },
-        { v: 75,  like: ['cat', 'ort'],        text: 'Crescer na oração e na vida da Igreja, com dons dados a alguns.' },
-        { v: 100, like: ['pen'],               text: 'Uma experiência depois da conversão, com o sinal de falar em línguas.' } ] },
+      // D · Dons espirituais (0 = cessaram; 100 = para buscar hoje)
+      { id: 'D1', dim: 'D', text: 'Falar em línguas e profetizar continuam acontecendo hoje?', options: [
+        { v: 0,   like: ['ref'],               text: 'Não. Serviram para confirmar os apóstolos e cessaram.' },
+        { v: 25,  like: ['lut', 'bat', 'lib'], text: 'Talvez, mas não são essenciais nem algo a buscar.' },
+        { v: 50,  like: ['wes'],               text: 'Sim, mas o amor e a santidade importam muito mais.' },
+        { v: 75,  like: ['cat', 'ort'],        text: 'Sim; Deus os dá a quem quer, e a Igreja discerne.' },
+        { v: 100, like: ['pen'],               text: 'Sim, e todo cristão deveria buscá-los.' } ] },
+      { id: 'D2', dim: 'D', text: 'No culto, alguém se levanta e diz: “Assim diz o Senhor”. Você:', options: [
+        { v: 0,   like: ['ref'],               text: 'Desconfia: a revelação de Deus terminou com a Bíblia.' },
+        { v: 25,  like: ['lut', 'bat', 'lib'], text: 'Fica com o pé atrás; isso costuma gerar confusão.' },
+        { v: 50,  like: ['wes'],               text: 'Ouve com atenção e pesa tudo pela Bíblia e pelos frutos.' },
+        { v: 75,  like: ['cat', 'ort'],        text: 'Pode ser de Deus, mas cabe aos pastores discernir.' },
+        { v: 100, like: ['pen'],               text: 'Recebe com fé: Deus fala assim na igreja hoje.' } ] },
+      { id: 'D3', dim: 'D', text: 'Um amigo está com câncer grave. Pela oração, o que você espera?', options: [
+        { v: 0,   like: ['ref', 'lib'], text: 'Força e consolo; curas milagrosas não são o padrão hoje.' },
+        { v: 25,  like: ['lut', 'bat'], text: 'Que Deus aja como quiser, em geral pelos médicos.' },
+        { v: 50,  like: ['wes'],        text: 'Deus pode curar e às vezes cura; oro com fé e entrego.' },
+        { v: 75,  like: ['cat', 'ort'], text: 'Curas acontecem, também pela intercessão dos santos.' },
+        { v: 100, like: ['pen'],        text: 'A cura: Deus prometeu curar, e oramos com autoridade.' } ] },
+      { id: 'D4', dim: 'D', text: 'O que é ser batizado no Espírito Santo?', options: [
+        { v: 0,   like: ['ref', 'lut', 'bat'], text: 'Acontece na conversão; não existe uma segunda experiência.' },
+        { v: 25,  like: ['lib'],               text: 'Uma imagem para uma vida guiada pelo amor e pela justiça.' },
+        { v: 50,  like: ['wes'],               text: 'Uma segunda obra da graça, que purifica o coração.' },
+        { v: 75,  like: ['cat', 'ort'],        text: 'Despertar o que se recebeu no batismo e na crisma.' },
+        { v: 100, like: ['pen'],               text: 'Uma experiência após a conversão, com o sinal de falar em línguas.' } ] },
+      { id: 'D5', dim: 'D', text: 'Demônios podem afligir uma pessoa hoje?', options: [
+        { v: 0,   like: ['lib'],               text: 'Demônios são uma linguagem simbólica para o mal.' },
+        { v: 25,  like: ['ref', 'lut', 'bat'], text: 'Existem, mas o cristão não precisa temê-los nem caçá-los.' },
+        { v: 50,  like: ['wes'],               text: 'Sim, mas a oração e uma vida santa bastam para resistir.' },
+        { v: 75,  like: ['cat', 'ort'],        text: 'Sim; há ritos de exorcismo, feitos por sacerdotes autorizados.' },
+        { v: 100, like: ['pen'],               text: 'Sim, e a igreja expulsa demônios no culto, em nome de Jesus.' } ] },
 
-      { id: 'E1', dim: 'E', text: 'O que é a Bíblia?', options: [
-        { v: 0,   like: ['ref', 'bat', 'pen'], text: 'A Palavra de Deus, sem nenhum erro em tudo o que afirma.' },
-        { v: 25,  like: ['lut', 'wes', 'ort'], text: 'A Palavra de Deus, inspirada e confiável, na linguagem de seu tempo.' },
-        { v: 50,  like: ['cat'],               text: 'Palavra de Deus em palavras humanas, sem erro no que ensina para salvar.' },
-        { v: 100, like: ['lib'],               text: 'Um testemunho humano da fé de comunidades antigas.' } ] },
-      { id: 'E2', dim: 'E', text: 'Como ler relatos como a criação em seis dias e Jonas no peixe?', options: [
-        { v: 0,   like: ['ref', 'bat', 'pen'], text: 'Como fatos históricos, exatamente como estão escritos.' },
-        { v: 25,  like: ['lut', 'wes'],        text: 'Como fatos reais, contados com o estilo literário da época.' },
-        { v: 50,  like: ['cat', 'ort'],        text: 'Podem ser históricos ou simbólicos; o que importa é o ensinamento.' },
-        { v: 100, like: ['lib'],               text: 'Como narrativas simbólicas, sem intenção de contar história.' } ] },
-      { id: 'E3', dim: 'E', text: 'Os milagres dos Evangelhos aconteceram de fato?', options: [
-        { v: 0,   like: ['ref', 'bat', 'pen', 'lut', 'wes', 'ort'], text: 'Sim, exatamente como foram registrados.' },
-        { v: 25,  like: ['cat'], text: 'Sim, embora os autores os contem com recursos de sua época.' },
-        { v: 75,  like: [],      text: 'Alguns sim; outros foram ampliados ao serem contados.' },
-        { v: 100, like: ['lib'], text: 'São modos de expressar a fé, não relatos de fatos.' } ] },
-      { id: 'E4', dim: 'E', text: 'A Bíblia pode ter erros de história ou de ciência?', options: [
-        { v: 0,   like: ['ref', 'bat', 'pen'], text: 'Não. Tudo o que a Bíblia afirma é verdade.' },
-        { v: 25,  like: ['lut', 'wes', 'ort'], text: 'Não no que ela quer ensinar, mesmo usando a linguagem de seu tempo.' },
-        { v: 50,  like: ['cat'],               text: 'Pode, sem afetar o que ela ensina sobre Deus e a salvação.' },
-        { v: 100, like: ['lib'],               text: 'Sim, como qualquer livro antigo; seu valor é espiritual.' } ] }
+      // E · Leitura bíblica (0 = simbólica e histórico-crítica; 100 = ao pé da letra, sem erro)
+      { id: 'E1', dim: 'E', text: 'A Bíblia pode ter erros de história ou de ciência?', options: [
+        { v: 100, like: ['ref', 'bat', 'pen'], text: 'Não. Tudo o que ela afirma é verdade, em qualquer assunto.' },
+        { v: 75,  like: ['lut', 'wes', 'ort'], text: 'Não no que quer ensinar, embora use a linguagem de seu tempo.' },
+        { v: 50,  like: ['cat'],               text: 'Pode, sem afetar o que ela ensina para a nossa salvação.' },
+        { v: 0,   like: ['lib'],               text: 'Sim, como qualquer livro antigo; seu valor é espiritual.' } ] },
+      { id: 'E2', dim: 'E', text: 'Como você entende a criação em seis dias, em Gênesis?', options: [
+        { v: 100, like: ['ref', 'bat', 'pen'], text: 'Seis dias de 24 horas, há poucos milhares de anos.' },
+        { v: 75,  like: ['lut', 'wes'],        text: 'Deus criou tudo, mas os “dias” podem ser longas eras.' },
+        { v: 50,  like: ['cat', 'ort'],        text: 'Um texto sobre quem criou, não sobre como; a evolução não o contradiz.' },
+        { v: 0,   like: ['lib'],               text: 'Um mito antigo, com sentido simbólico, não um relato do que ocorreu.' } ] },
+      { id: 'E3', dim: 'E', text: 'Jonas passou mesmo três dias dentro de um grande peixe?', options: [
+        { v: 100, like: ['ref', 'bat', 'pen', 'lut', 'wes'], text: 'Sim, como está escrito; o próprio Jesus citou o episódio.' },
+        { v: 75,  like: ['ort'],                             text: 'Aconteceu, mas o que importa é o sinal da ressurreição.' },
+        { v: 50,  like: ['cat'],                             text: 'Talvez seja uma narrativa para ensinar, como uma parábola.' },
+        { v: 0,   like: ['lib'],                             text: 'É uma lenda com lição moral, sem base histórica.' } ] },
+      { id: 'E4', dim: 'E', text: 'Os milagres dos Evangelhos, como andar sobre a água, aconteceram mesmo?', options: [
+        { v: 100, like: ['ref', 'bat', 'pen', 'lut', 'wes', 'ort'], text: 'Sim, exatamente como foram registrados.' },
+        { v: 75,  like: ['cat'], text: 'Sim, embora os autores os contem com recursos de sua época.' },
+        { v: 25,  like: [],      text: 'Alguns sim; outros cresceram ao serem contados e recontados.' },
+        { v: 0,   like: ['lib'], text: 'São modos de expressar a fé, não relatos de fatos.' } ] },
+      { id: 'E5', dim: 'E', text: 'No fim de tudo, todas as pessoas serão salvas?', options: [
+        { v: 100, like: ['ref', 'bat', 'pen', 'lut', 'wes', 'cat'], text: 'Não. Quem rejeita a Deus até o fim se perde para sempre.' },
+        { v: 75,  like: [],      text: 'Não; quem rejeita a Deus deixa de existir, sem tormento sem fim.' },
+        { v: 50,  like: ['ort'], text: 'Podemos orar e esperar por isso, mas Deus não revelou.' },
+        { v: 0,   like: ['lib'], text: 'Sim. O amor de Deus acabará alcançando todas as pessoas.' } ] }
     ].map(function (q) { q.direction = 1; return q; }), // v já é a posição no eixo; direction 1 mantém o núcleo de cálculo da versão 1 sem mudança
     // original = vetor do briefing; vector = vetor usado (justificativas no README).
     traditions: [
-      { id: 'cat', name: 'Católica', original: [95, 65, 100, 60, 35], vector: [95, 70, 100, 65, 45],
+      { id: 'cat', name: 'Católica', original: [95, 65, 100, 60, 65], vector: [95, 70, 100, 65, 55],
         desc: 'Lê a Escritura dentro da Tradição, interpretada pelo Magistério. Os sacramentos são canais reais da graça, e a salvação pede cooperação livre.' },
-      { id: 'ort', name: 'Ortodoxa', original: [90, 90, 100, 55, 25], vector: [85, 90, 100, 60, 25],
+      { id: 'ort', name: 'Ortodoxa', original: [90, 90, 100, 55, 75], vector: [85, 90, 100, 60, 75],
         desc: 'Vive a fé como Tradição recebida dos apóstolos, sobretudo na liturgia. A salvação é divinização, em cooperação com a graça.' },
-      { id: 'lut', name: 'Luterana', original: [25, 15, 80, 25, 20], vector: [25, 25, 85, 25, 20],
+      { id: 'lut', name: 'Luterana', original: [25, 15, 80, 25, 80], vector: [25, 25, 85, 25, 80],
         desc: 'Salvação somente pela graça, mediante a fé, e Escritura como norma suprema. No batismo e na Ceia, Deus dá o que promete.' },
-      { id: 'ref', name: 'Reformada', original: [15, 5, 50, 10, 5], vector: [15, 5, 50, 10, 5],
+      { id: 'ref', name: 'Reformada', original: [15, 5, 50, 10, 95], vector: [15, 5, 50, 10, 95],
         desc: 'Enfatiza a soberania de Deus, inclusive na escolha de quem será salvo. A Bíblia é regra suprema e sem erro.' },
-      { id: 'wes', name: 'Wesleyana', original: [30, 80, 50, 50, 20], vector: [30, 80, 50, 50, 20],
+      { id: 'wes', name: 'Wesleyana', original: [30, 80, 50, 50, 80], vector: [30, 80, 50, 50, 80],
         desc: 'A graça alcança todos e torna cada pessoa capaz de responder livremente. Valoriza a santidade de vida e a experiência da fé.' },
-      { id: 'bat', name: 'Batista', original: [5, 60, 5, 30, 5], vector: [5, 45, 5, 30, 5],
+      { id: 'bat', name: 'Batista', original: [5, 60, 5, 30, 95], vector: [5, 45, 5, 30, 95],
         desc: 'A Bíblia é a única autoridade, cada igreja local é autônoma, e só se batiza quem professa a fé.' },
-      { id: 'pen', name: 'Pentecostal', original: [10, 85, 10, 100, 5], vector: [10, 85, 10, 100, 5],
+      { id: 'pen', name: 'Pentecostal', original: [10, 85, 10, 100, 95], vector: [10, 85, 10, 100, 95],
         desc: 'Enfatiza a ação atual do Espírito Santo, com línguas, profecia e cura, e lê a Bíblia de forma conservadora.' },
-      { id: 'lib', name: 'Liberal', original: [40, 80, 30, 30, 95], vector: [40, 70, 30, 25, 95],
+      { id: 'lib', name: 'Liberal', original: [40, 80, 30, 30, 5], vector: [40, 70, 30, 25, 5],
         desc: 'Relê a fé à luz da ciência e da história, lê muitos relatos como simbólicos e dá peso à ética e à consciência.' }
     ],
     // Vetores próprios de cada teólogo. Notas são paráfrases curtas, não citações.
     theologians: [
-      { id: 'agostinho', name: 'Agostinho de Hipona', short: 'Agostinho', dates: '354–430', vector: [75, 10, 85, 50, 20],
+      { id: 'agostinho', name: 'Agostinho de Hipona', short: 'Agostinho', dates: '354–430', vector: [75, 10, 85, 50, 80],
         notes: { A: 'Disse que a autoridade da Igreja o levou a crer no Evangelho.', G: 'Via a fé e a perseverança como dons dados aos escolhidos.', S: 'Via o batismo como lavagem real do pecado, também nas crianças.', D: 'Registrou curas em sua época, revendo um ceticismo anterior.', E: 'Tinha a Bíblia por sem erro, mas aceitava leituras figuradas.' },
         work: { title: 'Confissões', year: 'c. 397–400' } },
-      { id: 'aquino', name: 'Tomás de Aquino', short: 'Aquino', dates: '1225–1274', vector: [80, 45, 100, 55, 15],
+      { id: 'aquino', name: 'Tomás de Aquino', short: 'Aquino', dates: '1225–1274', vector: [80, 45, 100, 55, 85],
         notes: { A: 'Lia a Escritura na fé da Igreja, com os Padres e os concílios.', G: 'Unia predestinação gratuita e cooperação livre com a graça.', S: 'Via os sacramentos como causas que de fato produzem a graça.', D: 'Afirmava que em toda época há quem tenha espírito de profecia.', E: 'Dizia que nada falso cabe no sentido literal da Escritura.' },
         work: { title: 'Suma Teológica', year: '1265–1274' } },
-      { id: 'ratzinger', name: 'Joseph Ratzinger', short: 'Ratzinger', dates: '1927–2022', vector: [90, 65, 95, 50, 40],
+      { id: 'ratzinger', name: 'Joseph Ratzinger', short: 'Ratzinger', dates: '1927–2022', vector: [90, 65, 95, 50, 60],
         notes: { A: 'Defendeu Escritura, Tradição e Magistério como inseparáveis.', G: 'A graça vem primeiro, mas pede resposta livre.', S: 'Pôs a Eucaristia no centro da vida da Igreja.', D: 'Apoiou movimentos carismáticos unidos aos pastores.', E: 'Aceitou a crítica histórica, mas apontou seus limites.' },
         work: { title: 'Introdução ao Cristianismo', year: '1968' } },
-      { id: 'rahner', name: 'Karl Rahner', short: 'Rahner', dates: '1904–1984', vector: [80, 75, 90, 45, 60],
+      { id: 'rahner', name: 'Karl Rahner', short: 'Rahner', dates: '1904–1984', vector: [80, 75, 90, 45, 40],
         notes: { A: 'Trabalhou dentro do Magistério, reinterpretando a tradição.', G: 'Deus oferece a graça a todos, que podem acolhê-la ou recusá-la.', S: 'Via a Igreja como sacramento fundamental.', D: 'Tinha o carisma como parte permanente da Igreja.', E: 'Acolheu a exegese histórico-crítica.' },
         work: { title: 'Curso Fundamental da Fé', year: '1976' } },
-      { id: 'palamas', name: 'Gregório Palamas', short: 'Palamas', dates: '1296–1359', vector: [85, 85, 95, 70, 15],
+      { id: 'palamas', name: 'Gregório Palamas', short: 'Palamas', dates: '1296–1359', vector: [85, 85, 95, 70, 85],
         notes: { A: 'Apoiava-se nos Padres e na experiência dos santos.', G: 'Ensinou a divinização pela cooperação entre graça e esforço.', S: 'Via na Eucaristia a união real com Cristo.', D: 'Defendia que quem ora pode ver a luz divina.', E: 'Lia a Escritura de modo tradicional e espiritual.' },
         work: { title: 'Tríades em Defesa dos Santos Hesicastas', year: 'c. 1338' } },
-      { id: 'ware', name: 'Kallistos Ware', short: 'Ware', dates: '1934–2022', vector: [85, 85, 95, 50, 35],
+      { id: 'ware', name: 'Kallistos Ware', short: 'Ware', dates: '1934–2022', vector: [85, 85, 95, 50, 65],
         notes: { A: 'Via a Tradição como a vida do Espírito na Igreja.', G: 'Explicava a salvação como cooperação rumo à divinização.', S: 'Via os sacramentos como atos reais de graça.', D: 'Valorizava os dons dos santos e dos anciãos.', E: 'Dialogou com a erudição moderna sem largar os Padres.' },
         work: { title: 'The Orthodox Church', year: '1963' } },
-      { id: 'lutero', name: 'Martinho Lutero', short: 'Lutero', dates: '1483–1546', vector: [15, 5, 85, 20, 20],
+      { id: 'lutero', name: 'Martinho Lutero', short: 'Lutero', dates: '1483–1546', vector: [15, 5, 85, 20, 80],
         notes: { A: 'Só a Escritura e razões claras o convenciam; concílios erram.', G: 'Negou que a vontade humana contribua para a salvação.', S: 'Defendeu a presença real de Cristo na Ceia.', D: 'Desconfiava de quem alegava revelações diretas.', E: 'Questionou o peso de livros como Tiago.' },
         work: { title: 'Da Liberdade Cristã', year: '1520' } },
       { id: 'bonhoeffer', name: 'Dietrich Bonhoeffer', short: 'Bonhoeffer', dates: '1906–1945', vector: [25, 30, 65, 25, 50],
         notes: { A: 'Leu a Bíblia como palavra viva para a comunidade.', G: 'Rejeitou a graça que perdoa sem chamar à obediência.', S: 'Deu lugar central à Ceia e à confissão.', D: 'Pouco tratou de dons extraordinários.', E: 'Aceitou a crítica histórica sem deixar de ouvir a Palavra.' },
         work: { title: 'Discipulado', year: '1937' } },
-      { id: 'calvino', name: 'João Calvino', short: 'Calvino', dates: '1509–1564', vector: [15, 0, 55, 10, 10],
+      { id: 'calvino', name: 'João Calvino', short: 'Calvino', dates: '1509–1564', vector: [15, 0, 55, 10, 90],
         notes: { A: 'O Espírito, não a Igreja, confirma a Escritura.', G: 'Ensinou a dupla predestinação.', S: 'Cristo é recebido na Ceia pelo Espírito, não no pão.', D: 'Considerava que dons como a cura cessaram.', E: 'Tinha a Escritura como inteiramente confiável.' },
         work: { title: 'Institutas da Religião Cristã', year: '1559' } },
-      { id: 'grudem', name: 'Wayne Grudem', short: 'Grudem', dates: 'n. 1948', vector: [5, 10, 20, 80, 5],
+      { id: 'grudem', name: 'Wayne Grudem', short: 'Grudem', dates: 'n. 1948', vector: [5, 10, 20, 80, 95],
         notes: { A: 'Defende que a Escritura basta para a fé e a vida.', G: 'Defende eleição incondicional e perseverança dos santos.', S: 'Vê batismo e Ceia como ordenanças sem efeito automático.', D: 'Defende que profecia e línguas continuam hoje.', E: 'É um dos maiores defensores da inerrância.' },
         work: { title: 'Teologia Sistemática', year: '1994' } },
-      { id: 'spurgeon', name: 'Charles Spurgeon', short: 'Spurgeon', dates: '1834–1892', vector: [5, 10, 20, 20, 0],
+      { id: 'spurgeon', name: 'Charles Spurgeon', short: 'Spurgeon', dates: '1834–1892', vector: [5, 10, 20, 20, 100],
         notes: { A: 'Rompeu com sua união batista em defesa da Bíblia.', G: 'Calvinista, pregava a graça soberana.', S: 'Pregou contra a ideia de que o batismo regenera.', D: 'Não ensinou a continuidade de línguas e profecia.', E: 'Defendia a Bíblia como inteiramente verdadeira.' },
         work: { title: 'All of Grace', year: '1886' } },
-      { id: 'graham', name: 'Billy Graham', short: 'Graham', dates: '1918–2018', vector: [5, 60, 5, 40, 5],
+      { id: 'graham', name: 'Billy Graham', short: 'Graham', dates: '1918–2018', vector: [5, 60, 5, 40, 95],
         notes: { A: 'Pregava apoiado só na Bíblia.', G: 'Chamava cada pessoa a uma decisão livre por Cristo.', S: 'Via batismo e Ceia como atos de obediência.', D: 'Via as línguas como um dom entre outros.', E: 'Decidiu aceitar a Bíblia inteira pela fé.' },
         work: { title: 'Paz com Deus', year: '1953' } },
-      { id: 'wesley', name: 'John Wesley', short: 'Wesley', dates: '1703–1791', vector: [35, 80, 70, 55, 10],
+      { id: 'wesley', name: 'John Wesley', short: 'Wesley', dates: '1703–1791', vector: [35, 80, 70, 55, 90],
         notes: { A: 'Lia a Bíblia com os Padres, a razão e a experiência.', G: 'Ensinou uma graça que capacita todos a aceitar ou recusar.', S: 'Pedia que se comungasse o mais frequentemente possível.', D: 'Atribuiu a raridade dos dons ao esfriamento do amor.', E: 'Tinha a Bíblia como isenta de erro.' },
         work: { title: 'A Plain Account of Christian Perfection', year: '1766' } },
-      { id: 'arminio', name: 'Jacó Armínio', short: 'Armínio', dates: '1560–1609', vector: [15, 75, 45, 15, 5],
+      { id: 'arminio', name: 'Jacó Armínio', short: 'Armínio', dates: '1560–1609', vector: [15, 75, 45, 15, 95],
         notes: { A: 'Queria as confissões revisáveis pela Escritura.', G: 'Ensinou uma graça que precede a fé e pode ser resistida.', S: 'Via os sacramentos como sinais e selos da promessa.', D: 'Não defendeu a continuidade de dons extraordinários.', E: 'Tinha a Escritura como regra infalível.' },
         work: { title: 'Declaração de Sentimentos', year: '1608' } },
-      { id: 'fee', name: 'Gordon Fee', short: 'Fee', dates: '1934–2022', vector: [10, 70, 25, 90, 30],
+      { id: 'fee', name: 'Gordon Fee', short: 'Fee', dates: '1934–2022', vector: [10, 70, 25, 90, 70],
         notes: { A: 'Tinha a Escritura como autoridade final.', G: 'Via a salvação como vida transformada pelo Espírito.', S: 'Pôs a graça na ação do Espírito, mais que nos ritos.', D: 'Defendeu dons atuais, sem línguas como sinal obrigatório.', E: 'Aplicou métodos históricos sem largar a autoridade bíblica.' },
         work: { title: 'Entendes o que Lês?', year: '1981' } },
-      { id: 'horton', name: 'Stanley Horton', short: 'Horton', dates: '1916–2014', vector: [5, 80, 10, 100, 5],
+      { id: 'horton', name: 'Stanley Horton', short: 'Horton', dates: '1916–2014', vector: [5, 80, 10, 100, 95],
         notes: { A: 'Tinha a Escritura como única regra de fé.', G: 'Admitia que o crente pode perder a salvação.', S: 'Via batismo e Ceia como ordenanças de memória.', D: 'Defendia o batismo no Espírito com sinal de línguas.', E: 'Defendia a inerrância bíblica.' },
         work: { title: 'What the Bible Says About the Holy Spirit', year: '1976' } },
-      { id: 'schleiermacher', name: 'Friedrich Schleiermacher', short: 'Schleiermacher', dates: '1768–1834', vector: [35, 25, 40, 15, 90],
-        notes: { A: 'Partiu da consciência religiosa, não de autoridade externa.', G: 'Estendeu a eleição a todos, esperando a restauração universal.', S: 'Via a Ceia como ação que mantém a comunhão com Cristo.', D: 'Reinterpretou os milagres dentro da ordem natural.', E: 'Leu a Bíblia como expressão da fé das primeiras comunidades.' },
+      { id: 'schleiermacher', name: 'Friedrich Schleiermacher', short: 'Schleiermacher', dates: '1768–1834', vector: [35, 25, 40, 15, 10],
+        notes: { A: 'Partiu da consciência religiosa, não de autoridade externa.', G: 'Ensinou que, no fim, todas as pessoas serão salvas.', S: 'Via a Ceia como ação que mantém a comunhão com Cristo.', D: 'Reinterpretou os milagres dentro da ordem natural.', E: 'Leu a Bíblia como expressão da fé das primeiras comunidades.' },
         work: { title: 'Sobre a Religião', year: '1799' } },
-      { id: 'tillich', name: 'Paul Tillich', short: 'Tillich', dates: '1886–1965', vector: [40, 40, 55, 20, 95],
+      { id: 'tillich', name: 'Paul Tillich', short: 'Tillich', dates: '1886–1965', vector: [40, 40, 55, 20, 5],
         notes: { A: 'Criticava toda autoridade absoluta, valorizando os símbolos.', G: 'Para ele, graça é aceitar que se é aceito.', S: 'Via os sacramentos como participação no que simbolizam.', D: 'Rejeitava leituras sobrenaturalistas dos milagres.', E: 'Lia os relatos bíblicos como símbolos e mitos.' },
         work: { title: 'Dinâmica da Fé', year: '1957' } },
-      { id: 'bultmann', name: 'Rudolf Bultmann', short: 'Bultmann', dates: '1884–1976', vector: [20, 30, 25, 5, 100],
+      { id: 'bultmann', name: 'Rudolf Bultmann', short: 'Bultmann', dates: '1884–1976', vector: [20, 30, 25, 5, 0],
         notes: { A: 'Centrou a fé no anúncio do Evangelho, não na tradição.', G: 'Via a fé como decisão recebida como dom.', S: 'Ligou parte da linguagem sacramental às religiões de mistério.', D: 'Propôs desmitologizar milagres e espíritos.', E: 'Duvidava do que se pode saber sobre o Jesus histórico.' },
         work: { title: 'Jesus Cristo e Mitologia', year: '1958' } },
-      { id: 'barth', name: 'Karl Barth', short: 'Barth', dates: '1886–1968', vector: [20, 10, 15, 20, 60],
-        notes: { A: 'Pôs a Palavra de Deus acima da Igreja.', G: 'Em Cristo, Deus escolheu toda a humanidade.', S: 'Negou que o batismo seja sacramento.', D: 'Desconfiava de religião baseada em experiência.', E: 'Via a Bíblia como testemunho humano e falível.' },
+      { id: 'barth', name: 'Karl Barth', short: 'Barth', dates: '1886–1968', vector: [20, 10, 15, 20, 40],
+        notes: { A: 'Pôs a Palavra de Deus acima da Igreja.', G: 'Em Cristo, Deus escolheu todos; não afirmou nem negou que todos se salvem.', S: 'Negou que o batismo seja sacramento.', D: 'Desconfiava de religião baseada em experiência.', E: 'Via a Bíblia como testemunho humano e falível.' },
         work: { title: 'Introdução à Teologia Evangélica', year: '1962' } },
-      { id: 'lewis', name: 'C. S. Lewis', short: 'Lewis', dates: '1898–1963', vector: [45, 70, 60, 40, 45],
+      { id: 'lewis', name: 'C. S. Lewis', short: 'Lewis', dates: '1898–1963', vector: [45, 70, 60, 40, 55],
         notes: { A: 'Defendia a fé comum aos cristãos de todas as épocas.', G: 'Enfatizou a liberdade humana diante de Deus.', S: 'Via a Ceia como encontro real com Cristo.', D: 'Defendeu que milagres são possíveis.', E: 'Admitia mito e lenda em partes do Antigo Testamento.' },
         work: { title: 'Cristianismo Puro e Simples', year: '1952' } }
     ],
@@ -688,7 +773,8 @@ window.QUIZ_CONFIG = (function () {
       if (arr.every(function (id, i) { return i === 0 || Q[id].dim !== Q[arr[i - 1]].dim; })) return arr;
     }
     var byDim = DIMS.map(function (d) { return shuffle(ids.filter(function (id) { return Q[id].dim === d; })); });
-    var out = []; for (var r = 0; r < 4; r++) shuffle(byDim.slice()).forEach(function (l) { out.push(l[r]); });
+    var rounds = Math.max.apply(null, byDim.map(function (l) { return l.length; }));
+    var out = []; for (var r = 0; r < rounds; r++) shuffle(byDim.slice()).forEach(function (l) { if (l[r]) out.push(l[r]); });
     return out;
   }
   // Ordem das alternativas de cada pergunta, sorteada uma vez por rodada (voltar mostra a mesma ordem).
@@ -879,19 +965,50 @@ window.QUIZ_CONFIG = (function () {
     fillBars($('top3'), order.slice(0, 3), affOf, isTop);
     fillBars($('rank'), order, affOf, isTop);
 
+    $('result-desc').textContent = unresolved ? '' : winner.desc;
+    $('result-desc').hidden = unresolved;
+    renderProfile(u, winner);
+    var second = TRAD[order[1]];
+    var far = Score.nearestDims(u, second.vector).farthest;
+    $('second-note').hidden = unresolved;
+    $('second-note').textContent = 'Em 2º lugar, ' + second.name + ' (' + pct(affOf[second.id]) + '): a maior diferença está em ' + DIM[far.dim].name + '.';
     drawRadar(u, winner);
     $('h-theo').textContent = 'Você e ' + theo.short;
     renderTheologian(u, theo);
 
     drawQuadrant(u, winner.id);
     renderDecisive(winner);
-    $('about-title').textContent = 'Sobre a tradição ' + winner.name;
-    $('about-text').textContent = winner.desc;
     renderValues(u, winner);
     renderMethod();
 
     state.view = { defined: true, ctx: ctx, winner: winner.id, unresolved: unresolved, order: order, theo: theo.id };
     show('result', 'result-title');
+  }
+
+  // Uma régua por eixo, com os dois polos escritos: o ponto azul é você, o traço é a tradição.
+  // Mostra posição, não tamanho: estar no 0 é estar num polo, não "ter pouco" do eixo.
+  function renderProfile(u, trad) {
+    var lg = $('profile-legend'); lg.textContent = '';
+    lg.appendChild(legendKey('Você', 'dot')); lg.appendChild(legendKey(trad.name, 'tick'));
+    var ol = $('axes'); ol.textContent = '';
+    C.dimensions.forEach(function (d, i) {
+      var you = u[i], them = trad.vector[i], text, cmp = '';
+      var track = h('div', { className: 'axis__track', role: 'img', 'aria-label': d.name + ': de “' + d.low + '” (0) a “' + d.high + '” (100). Você ' + (you === null ? 'sem resposta' : n0(you)) + '; ' + trad.name + ' ' + n0(them) + '.' }, [h('span', { className: 'axis__line' })]);
+      var tick = h('span', { className: 'axis__trad' }); tick.style.left = them + '%'; track.appendChild(tick);
+      if (you === null) text = 'Você respondeu “não sei” a todas as perguntas deste tema.';
+      else {
+        var dot = h('span', { className: 'axis__you' }); dot.style.left = you + '%'; track.appendChild(dot);
+        var gap = them - you;
+        text = d.levels[Math.min(4, Math.floor(you / 20))];
+        cmp = Math.abs(gap) < 12.5 ? 'A tradição ' + trad.name + ' fica bem perto.' : 'A tradição ' + trad.name + ' fica mais para “' + (gap > 0 ? d.high : d.low) + '”.';
+      }
+      ol.appendChild(h('li', { className: 'axis', 'data-dim': d.id }, [
+        h('h3', { className: 'axis__name', text: d.name }),
+        track,
+        h('div', { className: 'axis__poles', 'aria-hidden': 'true' }, [h('span', { text: d.low }), h('span', { text: d.high })]),
+        h('p', { className: 'axis__text' }, [text + (cmp ? ' ' : ''), h('span', { className: 'muted', text: cmp })])
+      ]));
+    });
   }
 
   function fillBars(list, ids, affOf, isTop) {
@@ -945,7 +1062,7 @@ window.QUIZ_CONFIG = (function () {
 
   function renderMethod() {
     var m = $('method'); if (m.childElementCount) return;
-    m.appendChild(h('p', { text: 'Cada alternativa ocupa uma posição de 0 a 100 no eixo da pergunta; o eixo é a média das quatro respostas, e “não sei” fica fora. Afinidade = 1 − distância euclidiana ÷ distância máxima possível. Diferença menor que 5 pontos abre um desempate.' }));
+    m.appendChild(h('p', { text: 'Cada alternativa ocupa uma posição de 0 a 100 no eixo da pergunta; o eixo é a média das cinco respostas, e “não sei” fica fora. Afinidade = 1 − distância euclidiana ÷ distância máxima possível. Diferença menor que 5 pontos abre um desempate.' }));
     var t = h('table');
     t.appendChild(h('thead', null, [h('tr', null, [h('th', { scope: 'col', text: 'Tradição' })].concat(DIMS.map(function (d) { return h('th', { scope: 'col', className: 'n', text: d, title: DIM[d].name }); })))]));
     var tb = h('tbody');
@@ -997,6 +1114,15 @@ window.QUIZ_CONFIG = (function () {
     return { pt: pt, uPlot: uPlot };
   }
 
+  function legendKey(label, shape) {
+    var sv = s('svg', { viewBox: '0 0 22 22', 'aria-hidden': 'true' });
+    if (shape === 'c') { s('line', { x1: 0, y1: 11, x2: 22, y2: 11, stroke: 'var(--accent)', 'stroke-width': 2.5 }, sv); s('circle', { cx: 11, cy: 11, r: 4.5, fill: 'var(--accent)' }, sv); }
+    else if (shape === 'r') { s('line', { x1: 0, y1: 11, x2: 22, y2: 11, stroke: 'var(--text)', 'stroke-width': 2 }, sv); s('rect', { x: 7, y: 7, width: 8, height: 8, fill: 'var(--text)' }, sv); }
+    else if (shape === 'dot') s('circle', { cx: 11, cy: 11, r: 8, fill: 'var(--accent)' }, sv);
+    else s('rect', { x: 9, y: 1, width: 4, height: 20, rx: 2, fill: 'var(--text)' }, sv);
+    var sp = h('span'); sp.appendChild(sv); sp.appendChild(document.createTextNode(label)); return sp;
+  }
+
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
   function drawRadar(u, trad) {
@@ -1013,20 +1139,15 @@ window.QUIZ_CONFIG = (function () {
       bindTip(fig, tip, grp, pa[0], pa[1], W, [d.name, 'Você: ' + n0(u[i]), trad.name + ': ' + n0(trad.vector[i])]);
     });
     var lg = $('radar-legend'); lg.textContent = '';
-    function key(label, shape) {
-      var sv = s('svg', { viewBox: '0 0 22 12', 'aria-hidden': 'true' });
-      if (shape === 'c') { s('line', { x1: 0, y1: 6, x2: 22, y2: 6, stroke: 'var(--accent)', 'stroke-width': 2.5 }, sv); s('circle', { cx: 11, cy: 6, r: 4.5, fill: 'var(--accent)' }, sv); }
-      else { s('line', { x1: 0, y1: 6, x2: 22, y2: 6, stroke: 'var(--text)', 'stroke-width': 2 }, sv); s('rect', { x: 7, y: 2, width: 8, height: 8, fill: 'var(--text)' }, sv); }
-      var sp = h('span'); sp.appendChild(sv); sp.appendChild(document.createTextNode(label)); return sp;
-    }
-    lg.appendChild(key('Você', 'c')); lg.appendChild(key(trad.name, 'r'));
+    lg.appendChild(legendKey('Você', 'c')); lg.appendChild(legendKey(trad.name, 'r'));
+    $('radar-poles').textContent = 'Do centro (0) à ponta (100): ' + C.dimensions.map(function (d) { return d.name + ', de ' + d.low.toLowerCase() + ' a ' + d.high.toLowerCase(); }).join('; ') + '.';
     $('radar-desc').textContent = 'Radar com cinco eixos. ' + C.dimensions.map(function (d, i) { return d.name + ': você ' + n0(u[i]) + ', ' + trad.name + ' ' + n0(trad.vector[i]); }).join('; ') + '.';
   }
 
   function quadXY(vec) {
     var a = vec[0], sc = vec[2], e = vec[4];
     var x = a === null && sc === null ? 50 : (a === null ? sc : (sc === null ? a : (a + sc) / 2));
-    return [x, e === null ? 50 : e];
+    return [x, e === null ? 50 : 100 - e]; // E tem 100 na leitura literal; no mapa, revisionista fica em cima
   }
 
   function drawQuadrant(u, winnerId) {

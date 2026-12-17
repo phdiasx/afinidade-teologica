@@ -22,7 +22,7 @@ svg { position: absolute; left: 664px; top: 80px; width: 470px; height: 470px; o
 <div class="brand">Afinidade teológica</div>
 <div class="copy">
   <h1>Com qual tradição cristã você tem mais afinidade?</h1>
-  <p class="sub">20 perguntas · 8 tradições · 21 teólogos</p>
+  <p class="sub">25 perguntas · 8 tradições · 21 teólogos</p>
 </div>
 <div class="cta">Fazer o teste</div>
 <svg id="r" viewBox="0 0 470 470" aria-hidden="true"></svg>
@@ -30,7 +30,7 @@ svg { position: absolute; left: 664px; top: 80px; width: 470px; height: 470px; o
   // Radar ilustrativo: grade de cinco eixos e um perfil qualquer (não é dado de ninguém).
   var NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('r');
   var cx = 235, cy = 250, R = 146, names = [['Autoridade'], ['Salvação'], ['Sacramentos'], ['Dons'], ['Leitura', 'bíblica']];
-  var profile = [62, 80, 70, 45, 30], other = [30, 40, 85, 25, 22];
+  var profile = [62, 80, 70, 45, 72], other = [30, 40, 85, 25, 80];
   function el(t, a) { var n = document.createElementNS(NS, t); for (var k in a) n.setAttribute(k, a[k]); svg.appendChild(n); return n; }
   function pt(i, v) { var a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [cx + R * v / 100 * Math.cos(a), cy + R * v / 100 * Math.sin(a)]; }
   function poly(vals) { return vals.map(function (v, i) { return pt(i, v).join(','); }).join(' '); }
