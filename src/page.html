@@ -8,47 +8,55 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Vinte afirmações para estimar sua afinidade com oito tradições cristãs. Tudo é calculado no seu navegador.">
+<meta name="description" content="Vinte afirmações para estimar sua afinidade com oito tradições cristãs.">
 <title>Afinidade teológica</title>
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /*@BASE_CSS@*/
 
 /* ---------- Abertura ---------- */
-.intro { min-height: calc(100svh - 72px); display: flex; flex-direction: column; justify-content: center; padding: 48px 0 96px; }
+.intro { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px 0 72px; }
 .intro h1 { font-size: clamp(2.75rem, 10.5vw, 5.5rem); line-height: 1.02; letter-spacing: -.04em; font-weight: 700; margin: 0 0 24px; max-width: 13ch; }
 .intro .lead { font-size: clamp(1.25rem, 3.2vw, 1.5rem); color: var(--muted); margin: 0 0 40px; max-width: 30ch; }
 
 /* ---------- Pergunta ---------- */
-.quiz { min-height: calc(100svh - 72px); display: flex; flex-direction: column; padding-bottom: 32px; }
+.quiz { min-height: calc(100svh - 72px); display: flex; flex-direction: column; padding-bottom: 28px; overflow-x: clip; overflow-clip-margin: 24px; } /* a afirmação que entra deslizando não cria rolagem lateral */
 .quiz__bar { display: flex; align-items: center; gap: 12px; padding: 8px 0 0; }
 .quiz__bar .iconbtn { margin-left: -10px; }
 .progress { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
-.progress > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .3s ease; }
+.progress > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .35s cubic-bezier(.2, .8, .2, 1); }
 .count { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 3.2em; text-align: right; }
-.quiz__body { flex: 1; display: flex; align-items: center; padding: 40px 0; }
-.statement { font-size: clamp(1.75rem, 6.6vw, 3rem); line-height: 1.16; letter-spacing: -.025em; font-weight: 600; margin: 0; max-width: 22ch; animation: rise .2s ease both; }
-.scale { max-width: 460px; width: 100%; margin: 0 auto; }
-.dots { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.dot {
-  flex: none; border-radius: 50%; border: 2px solid var(--mark); background: var(--bg); cursor: pointer; padding: 0;
-  display: grid; place-items: center; color: #fff; transition: background-color .12s ease, border-color .12s ease;
+.stage { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; width: 100%; max-width: 640px; margin: 0 auto; padding-top: 28px; }
+.stage.go-next { animation: from-right .34s cubic-bezier(.2, .8, .2, 1) both; }
+.stage.go-prev { animation: from-left .34s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes from-right { from { transform: translateX(56px); } to { transform: none; } }
+@keyframes from-left { from { transform: translateX(-56px); } to { transform: none; } }
+.statement { font-size: clamp(1.625rem, 6.4vw, 2.75rem); line-height: 1.18; letter-spacing: -.025em; font-weight: 600; margin: 0; }
+.answers { display: grid; gap: 10px; }
+.answer {
+  font: inherit; font-size: 1.125rem; font-weight: 500; color: var(--text); text-align: left;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 12px 10px 20px;
+  background: var(--surface); border: 2px solid transparent; border-radius: 16px; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
 }
-.dot svg { width: 45%; height: 45%; visibility: hidden; }
-.dot--1, .dot--5 { width: 64px; height: 64px; }
-.dot--2, .dot--4 { width: 52px; height: 52px; }
-.dot--3 { width: 44px; height: 44px; }
-.dot:hover { border-color: var(--accent); }
-.dot[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
-.dot[aria-pressed="true"] svg { visibility: visible; }
-.ends { display: flex; justify-content: space-between; margin: 14px 0 0; color: var(--muted); }
-.unsure-wrap { text-align: center; margin-top: 28px; }
+.answer__label { flex: 1; }
+.key {
+  flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--bg); color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) { .answer:hover { border-color: var(--accent); } } /* no toque, o hover ficaria preso na opção seguinte */
+.answer:active { transform: scale(.985); }
+.answer[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--accent); animation: pick .28s ease; }
+.answer[aria-pressed="true"] .key { color: var(--text); }
+@keyframes pick { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.unsure-wrap { text-align: center; margin-top: 16px; }
 .pill {
   font: inherit; font-weight: 500; color: var(--text); background: var(--surface); border: 0; border-radius: 999px;
   min-height: 48px; padding: 0 24px; cursor: pointer;
 }
 .pill:hover { background: var(--surface-2); }
 .pill[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+@media (hover: none) { .key { display: none; } }
 
 /* ---------- Desempate ---------- */
 .tie { padding: 48px 0 64px; max-width: 640px; }
@@ -140,9 +148,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
   .avatar--initials { font-size: 96px; }
   .hero .note { margin-left: 0; }
   .grid { grid-template-columns: 1.1fr 1fr; gap: 80px; align-items: start; max-width: 1040px; margin: 0 auto; }
-  .statement { max-width: 20ch; }
-  .quiz__body { justify-content: center; }
-  .quiz__body .statement { text-align: center; }
+  .stage { justify-content: center; gap: 48px; padding-top: 0; }
   .result { padding-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -182,11 +188,12 @@ td.n, th.n { text-align: right; white-space: nowrap; }
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
-    <div class="quiz__body"><h2 class="statement" id="q-text" tabindex="-1"></h2></div>
-    <div class="scale" role="group" aria-labelledby="q-text">
-      <div class="dots" id="q-options"></div>
-      <div class="ends" aria-hidden="true"><span>Discordo</span><span>Concordo</span></div>
-      <div class="unsure-wrap"><button type="button" class="pill" id="q-unsure" aria-pressed="false" aria-keyshortcuts="0">Não sei</button></div>
+    <div class="stage" id="q-stage">
+      <h2 class="statement" id="q-text" tabindex="-1"></h2>
+      <div>
+        <div class="answers" id="q-options" role="group" aria-labelledby="q-text"></div>
+        <div class="unsure-wrap"><button type="button" class="pill" id="q-unsure" aria-pressed="false" aria-keyshortcuts="0">Não sei</button></div>
+      </div>
     </div>
   </section>
 
@@ -259,6 +266,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
     </details>
   </section>
 </main>
+<!--@FOOTER@-->
 
 <!-- =====================================================================
      CONFIGURAÇÃO: só dados (perguntas, vetores, teólogos, desempates).
@@ -594,34 +602,39 @@ window.QUIZ_CONFIG = (function () {
 
   function show(name, focusId) {
     screens.forEach(function (sn) { $('screen-' + sn).hidden = sn !== name; });
+    $('site-foot').hidden = name === 'quiz'; // a tela de pergunta mostra só afirmação, escala e progresso
     state.screen = name;
     window.scrollTo(0, 0);
     var f = $(focusId);
     if (f) f.focus({ preventScroll: true });
   }
 
-  var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function buildOptions() {
-    var row = $('q-options'); row.textContent = '';
-    C.scale.forEach(function (opt, i) {
-      var b = h('button', { type: 'button', className: 'dot dot--' + (i + 1), 'aria-pressed': 'false', 'data-value': String(opt.value), 'aria-label': opt.label, 'aria-keyshortcuts': opt.key });
-      b.innerHTML = CHECK; // marcação estática, sem dados externos
+    var list = $('q-options'); list.textContent = '';
+    C.scale.forEach(function (opt) {
+      var b = h('button', { type: 'button', className: 'answer', 'aria-pressed': 'false', 'data-value': String(opt.value), 'aria-keyshortcuts': opt.key }, [
+        h('span', { className: 'answer__label', text: opt.label }),
+        h('span', { className: 'key', 'aria-hidden': 'true', text: opt.key })
+      ]);
       b.addEventListener('click', function () { answer(opt.value); });
-      row.appendChild(b);
+      list.appendChild(b);
     });
     $('q-unsure').addEventListener('click', function () { answer(null); });
   }
 
   function answeredCount() { return C.questions.filter(function (q) { return state.answers[q.id] !== undefined; }).length; }
 
-  function renderQuestion(focus) {
+  // dir: 'next' ou 'prev' desliza a afirmação nova para dentro, pelo lado de onde ela vem.
+  function renderQuestion(focus, dir) {
     var q = Q[state.order[state.idx]];
     var total = state.order.length;
     var text = $('q-text');
     if (text.getAttribute('data-qid') !== q.id) {
       text.textContent = q.text;
       text.setAttribute('data-qid', q.id);
-      if (!reducedMotion.matches) { text.style.animation = 'none'; void text.offsetWidth; text.style.animation = ''; }
+      var stage = $('q-stage');
+      stage.classList.remove('go-next', 'go-prev');
+      if (dir && !reducedMotion.matches) { void stage.offsetWidth; stage.classList.add(dir === 'prev' ? 'go-prev' : 'go-next'); }
     }
     $('q-count').textContent = (state.idx + 1) + '/' + total;
     var done = answeredCount();
@@ -630,7 +643,7 @@ window.QUIZ_CONFIG = (function () {
     bar.setAttribute('aria-valuetext', 'Afirmação ' + (state.idx + 1) + ' de ' + total + '; ' + done + ' respondidas');
     bar.firstElementChild.style.width = (done / total * 100) + '%';
     var cur = state.answers[q.id];
-    document.querySelectorAll('#q-options .dot').forEach(function (b) {
+    document.querySelectorAll('#q-options .answer').forEach(function (b) {
       b.setAttribute('aria-pressed', cur !== undefined && cur !== null && Number(b.getAttribute('data-value')) === cur ? 'true' : 'false');
     });
     $('q-unsure').setAttribute('aria-pressed', cur === null ? 'true' : 'false');
@@ -645,20 +658,20 @@ window.QUIZ_CONFIG = (function () {
     state.answers[q.id] = value;
     renderQuestion(false);
     state.busy = true;
-    setTimeout(function () { state.busy = false; next(); }, reducedMotion.matches ? 120 : 220);
+    setTimeout(function () { state.busy = false; next(); }, reducedMotion.matches ? 120 : 260);
   }
   function next() {
     var q = Q[state.order[state.idx]];
     if (state.answers[q.id] === undefined) return;
-    if (state.idx < state.order.length - 1) { state.idx++; renderQuestion(); }
+    if (state.idx < state.order.length - 1) { state.idx++; renderQuestion(true, 'next'); }
     else finish();
   }
   function back() {
     if (state.busy) return;
     if (state.idx === 0) { show('intro', 'intro-title'); return; }
-    state.idx--; renderQuestion();
+    state.idx--; renderQuestion(true, 'prev');
   }
-  function start() { state.idx = 0; show('quiz'); renderQuestion(); }
+  function start() { state.idx = 0; show('quiz'); renderQuestion(true, 'next'); }
   function restart() { state = { order: makeOrder(), idx: 0, answers: {}, result: null, busy: false, screen: state.screen }; $('more').open = false; start(); }
 
   function finish() {

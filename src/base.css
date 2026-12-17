@@ -52,7 +52,9 @@ body {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility; font-feature-settings: "ss01" 0;
   overflow-x: hidden;
+  display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh;
 }
+body > main { flex: 1 0 auto; display: flex; flex-direction: column; }
 h1, h2, h3, p { overflow-wrap: break-word; }
 a { color: var(--text); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1.5px; }
 a:hover { text-decoration-thickness: 2.5px; }
@@ -89,7 +91,15 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .btn--ghost:hover { background: var(--surface-2); }
 .eyebrow { font-weight: 500; color: var(--muted); margin: 0; }
 [hidden] { display: none !important; }
+
+/* Rodapé: autoria e estado do projeto */
+.foot { padding: 28px 0 36px; }
+.foot__in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; color: var(--muted); }
+.foot p { margin: 0; }
+.foot strong { color: var(--text); font-weight: 600; }
+.tag { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 500; }
+.tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 @media (min-width: 960px) { .wrap { padding: 0 48px; } }
 @media (forced-colors: active) {
-  .dot[aria-pressed="true"], .pill[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .answer[aria-pressed="true"], .pill[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }

@@ -92,7 +92,7 @@ async function playThroughUI(page, answers, mode) {
     const v = answers[qid];
     const useKeyboard = mode === 'keyboard' || (mode === 'mixed' && i % 2 === 0);
     if (useKeyboard) await page.keyboard.press(v === null ? '0' : String(v / 25 + 1));
-    else await page.click(v === null ? '#q-unsure' : `#q-options .dot[data-value="${v}"]`);
+    else await page.click(v === null ? '#q-unsure' : `#q-options .answer[data-value="${v}"]`);
     await page.waitForFunction((prev) => {
       const s = window.Afinidade._state();
       return s.screen !== 'quiz' || (document.getElementById('q-text').dataset.qid !== prev && !s.busy);
@@ -280,8 +280,8 @@ function webpSize(buf) {
     const missing = cfg.theologians.filter((t) => !txt.includes(t.name)).map((t) => t.id);
     const links = await page.$$eval('a[href^="https://commons.wikimedia.org/wiki/File:"]', (a) => a.length);
     const broken = await page.$$eval('img', (imgs) => imgs.filter((i) => !i.complete || !i.naturalWidth).length);
-    check(`Página “Créditos” lista os ${cfg.theologians.length} teólogos, com ${links} links para o Commons e a licença da fonte`,
-      missing.length === 0 && links === okPortraits.length && txt.includes('SIL Open Font License') && broken === 0, missing.join(', '));
+    check(`Página “Créditos” lista os ${cfg.theologians.length} teólogos, com ${links} links para o Commons, a licença da fonte e o rodapé`,
+      missing.length === 0 && links === okPortraits.length && txt.includes('SIL Open Font License') && broken === 0 && txt.includes('Feito por Paulo Henrique Dias'), missing.join(', '));
     const w = await overflow(page);
     check('Créditos sem rolagem horizontal em 375 px e sem erros', w.scrollWidth <= w.width && errors.length === 0 && external.length === 0, errors.join(' | '));
     await ctx.close();
@@ -433,6 +433,14 @@ function webpSize(buf) {
     const { ctx, page } = await open(browser);
     const intro = await page.evaluate(() => { const s = document.getElementById('screen-intro'); return [s.querySelectorAll('h1').length, s.querySelectorAll('p').length, s.querySelectorAll('button').length]; });
     check('Início com um título, uma frase e um botão', intro.join() === '1,1,1', intro.join());
+    const foot = async () => page.evaluate(() => { const f = document.getElementById('site-foot'); const r = f.getBoundingClientRect(); return { shown: !f.hidden && r.height > 0, inView: r.bottom <= window.innerHeight, text: f.textContent.replace(/\s+/g, ' ').trim() }; });
+    const fIntro = await foot();
+    check('Rodapé “Feito por Paulo Henrique Dias · Em desenvolvimento” visível no início sem rolar', fIntro.shown && fIntro.inView && /Feito por Paulo Henrique Dias/.test(fIntro.text) && /Em desenvolvimento/.test(fIntro.text), fIntro.text);
+    await page.click('#btn-start');
+    const labels = await page.$$eval('#q-options .answer', (els) => els.map((e) => e.querySelector('.answer__label').textContent.trim()));
+    const fQuiz = await foot();
+    check('Pergunta: cinco opções com o texto da escala escrito, sem rodapé', labels.join('|') === cfg.scale.map((x) => x.label).join('|') && !fQuiz.shown, labels.join(' · '));
+    await page.click('#btn-back');
     const fam = await page.evaluate(() => getComputedStyle(document.body).fontFamily + ' / ' + (document.fonts.check('18px Geist') ? 'carregada' : 'ausente'));
     check('Fonte Geist servida do próprio site', /Geist/.test(fam) && fam.endsWith('carregada'), fam);
     await ctx.close();

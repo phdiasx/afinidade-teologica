@@ -19,6 +19,9 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
 BASE_CSS = (SRC / "base.css").read_text(encoding="utf-8")
 CREDITS = json.loads((SRC / "credits.json").read_text(encoding="utf-8"))
+FOOTER = ('<footer class="foot" id="site-foot"><div class="wrap foot__in">'
+          '<p>Feito por <strong>Paulo Henrique Dias</strong></p>'
+          '<span class="tag">Em desenvolvimento</span></div></footer>')
 
 
 def photo_map() -> dict:
@@ -36,6 +39,7 @@ def photo_map() -> dict:
 def build_index() -> None:
     page = (SRC / "page.html").read_text(encoding="utf-8")
     page = page.replace("/*@BASE_CSS@*/", BASE_CSS, 1)
+    page = page.replace("<!--@FOOTER@-->", FOOTER, 1)
     photos = json.dumps(photo_map(), ensure_ascii=False, separators=(",", ":"))
     if "photos: {} /*@PHOTOS@*/" not in page:
         sys.exit("marcador @PHOTOS@ não encontrado")
@@ -122,6 +126,7 @@ def build_credits() -> None:
 </section>
 <p style="margin-top:48px"><a href="./">Voltar ao teste</a></p>
 </main>
+{FOOTER}
 </body>
 </html>
 """

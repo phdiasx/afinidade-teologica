@@ -6,14 +6,14 @@ O site é estático: `index.html`, `creditos.html`, a fonte em `fonts/` e os ret
 
 ## Visual
 
-Sem serifa (Geist, SIL Open Font License 1.1), fundo `#FFF`, texto `#111` e uma única cor de destaque, `#2F5BFF`, com tema escuro equivalente. Hierarquia por tamanho e peso. Regras verificadas pelos testes:
+Sem serifa (Geist, SIL Open Font License 1.1), fundo `#FFF`, texto `#111` e uma única cor de destaque, `#2F5BFF`, com tema escuro equivalente. Hierarquia por tamanho e peso. Um rodapé com a autoria e o aviso "Em desenvolvimento" aparece em todas as telas, menos na de pergunta. Regras verificadas pelos testes:
 
 - corpo com 18 px ou mais, peso 400 ou mais;
 - contraste de 7:1 ou mais em todo texto visível, nos dois temas (o azul de destaque, 5,2:1 sobre branco, nunca é usado em texto);
 - nenhum `opacity`, `filter`, `backdrop-filter` ou `text-shadow` em elementos visíveis;
 - gráficos em SVG; a imagem para baixar é um SVG de 360×640 rasterizado em 3x (1080×1920).
 
-Telas: início (título, frase, botão); pergunta (afirmação de até 15 palavras, escala e progresso); resultado (retrato do teólogo mais próximo, tradição e percentual; abaixo, radar e as três tradições mais próximas; quadrante, ranking completo e respostas decisivas em "Ver detalhes", fechado por padrão).
+Telas: início (título, frase, botão); pergunta (afirmação de até 15 palavras, as cinco opções da escala escritas por extenso, com atalhos de 1 a 5 no teclado, "não sei" e progresso; cada afirmação entra deslizando no sentido da navegação); resultado (retrato do teólogo mais próximo, tradição e percentual; abaixo, radar e as três tradições mais próximas; quadrante, ranking completo e respostas decisivas em "Ver detalhes", fechado por padrão).
 
 ## Estrutura
 
