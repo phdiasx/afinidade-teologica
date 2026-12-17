@@ -56,43 +56,53 @@ async function overflow(page) {
 }
 const words = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 
-// Respondente sintético: cada item recebe a opção da escala mais próxima do alvo.
-function syntheticRounded(cfg, vec) {
-  const ans = {};
-  cfg.questions.forEach((q) => {
-    const d = cfg.dimensions.findIndex((x) => x.id === q.dim);
-    const target = q.direction === 1 ? vec[d] : 100 - vec[d];
-    ans[q.id] = Math.min(100, Math.max(0, Math.round(target / 25) * 25));
-  });
-  return ans;
+// Respondentes sintéticos. Uma resposta é o índice da alternativa na pergunta (ou null = “não sei”).
+const dimOf = (cfg, q) => cfg.dimensions.findIndex((x) => x.id === q.dim);
+const toAnswers = (cfg, picks) => Object.fromEntries(cfg.questions.map((q) => [q.id, picks[q.id] === null || picks[q.id] === undefined ? null : q.options[picks[q.id]].v]));
+// Persona: em cada pergunta, a alternativa que descreve a posição típica da tradição (campo like).
+function syntheticPersona(cfg, tid) {
+  return Object.fromEntries(cfg.questions.map((q) => [q.id, q.options.findIndex((o) => o.like.includes(tid))]));
 }
-// Respondente sintético "preciso": a média do eixo fica o mais perto possível do vetor (passo de 6,25).
+// Mais próximo: em cada pergunta, a alternativa cuja posição fica mais perto do vetor da tradição.
+function syntheticNearest(cfg, vec) {
+  return Object.fromEntries(cfg.questions.map((q) => {
+    const t = vec[dimOf(cfg, q)]; let best = 0;
+    q.options.forEach((o, i) => { if (Math.abs(o.v - t) < Math.abs(q.options[best].v - t)) best = i; });
+    return [q.id, best];
+  }));
+}
+// Busca exaustiva por eixo (no máximo 5^4 combinações): a combinação cuja média fica mais perto do alvo.
+function bestCombo(cfg, d, target, allow = () => true) {
+  const qs = cfg.questions.filter((q) => q.dim === cfg.dimensions[d].id);
+  let best = null, bestErr = Infinity;
+  (function rec(k, chosen, sum) {
+    if (k === qs.length) { const err = Math.abs(sum / qs.length - target); if (err < bestErr - 1e-9) { bestErr = err; best = chosen.slice(); } return; }
+    qs[k].options.forEach((o, i) => { if (!allow(o)) return; chosen.push(i); rec(k + 1, chosen, sum + o.v); chosen.pop(); });
+  })(0, [], 0);
+  return Object.fromEntries(qs.map((q, k) => [q.id, best[k]]));
+}
+// Preciso: a média de cada eixo fica o mais perto possível do vetor.
 function syntheticPrecise(cfg, vec) {
-  const ans = {};
-  cfg.dimensions.forEach((dim, d) => {
-    const qs = cfg.questions.filter((q) => q.dim === dim.id);
-    const K = Math.round(vec[d] / 6.25);
-    const base = Math.floor(K / 4); let rem = K - base * 4;
-    qs.forEach((q) => {
-      const k = base + (rem > 0 ? 1 : 0); if (rem > 0) rem--;
-      const item = k * 25;
-      ans[q.id] = q.direction === 1 ? item : 100 - item;
-    });
-  });
-  return ans;
+  return Object.assign({}, ...cfg.dimensions.map((_, d) => bestCombo(cfg, d, vec[d])));
+}
+// Respostas que se anulam: nenhuma alternativa de posição 50, e mesmo assim todo eixo fica no centro.
+function flatPicks(cfg) {
+  return Object.assign({}, ...cfg.dimensions.map((_, d) => bestCombo(cfg, d, 50, (o) => o.v !== 50)));
 }
 
-async function playThroughUI(page, answers, mode) {
+async function playThroughUI(page, picks, mode) {
   const widths = [];
   await page.click('#btn-start');
   for (let i = 0; i < 20; i++) {
     await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.screen === 'quiz' && !s.busy; });
     const qid = await page.getAttribute('#q-text', 'data-qid');
     widths.push(await overflow(page));
-    const v = answers[qid];
+    const oi = picks[qid];
     const useKeyboard = mode === 'keyboard' || (mode === 'mixed' && i % 2 === 0);
-    if (useKeyboard) await page.keyboard.press(v === null ? '0' : String(v / 25 + 1));
-    else await page.click(v === null ? '#q-unsure' : `#q-options .answer[data-value="${v}"]`);
+    if (useKeyboard) {
+      const pos = oi === null ? -1 : await page.evaluate(([id, k]) => window.Afinidade._state().optOrder[id].indexOf(k), [qid, oi]);
+      await page.keyboard.press(oi === null ? '0' : String(pos + 1));
+    } else await page.click(oi === null ? '#q-unsure' : `#q-options .answer[data-idx="${oi}"]`);
     await page.waitForFunction((prev) => {
       const s = window.Afinidade._state();
       return s.screen !== 'quiz' || (document.getElementById('q-text').dataset.qid !== prev && !s.busy);
@@ -179,13 +189,19 @@ function webpSize(buf) {
   // ---------------------------------------------------------------- 1. Conteúdo e núcleo de cálculo
   const { ctx: c0, page: p0, errors: e0 } = await open(browser);
   const cfg = await p0.evaluate(() => JSON.parse(JSON.stringify(window.Afinidade.config)));
-  check('Configuração separada: 20 perguntas, 4 por eixo, 2 diretas e 2 invertidas',
-    cfg.questions.length === 20 && cfg.dimensions.every((d) => {
-      const qs = cfg.questions.filter((q) => q.dim === d.id);
-      return qs.length === 4 && qs.filter((q) => q.direction === 1).length === 2;
-    }));
+  const TIDS = cfg.traditions.map((t) => t.id);
+  check('Configuração separada: 20 perguntas, 4 por eixo, 4 ou 5 alternativas em passos de 25, com alternativas dos dois lados do centro',
+    cfg.questions.length === 20 && cfg.dimensions.every((d) => cfg.questions.filter((q) => q.dim === d.id).length === 4) &&
+    cfg.questions.every((q) => q.direction === 1 && q.options.length >= 4 && q.options.length <= 5 &&
+      q.options.every((o) => [0, 25, 50, 75, 100].includes(o.v)) && q.options.some((o) => o.v < 50) && q.options.some((o) => o.v > 50) &&
+      new Set(q.options.map((o) => o.text)).size === q.options.length));
+  const partition = cfg.questions.flatMap((q) => TIDS.filter((id) => q.options.filter((o) => o.like.includes(id)).length !== 1).map((id) => `${q.id}:${id}`));
+  check('Cada tradição descrita por exatamente uma alternativa em cada pergunta', partition.length === 0, partition.join(', '));
   const longQ = cfg.questions.filter((q) => words(q.text) > 15);
   check(`Perguntas com no máximo 15 palavras (maior: ${Math.max(...cfg.questions.map((q) => words(q.text)))})`, longQ.length === 0, longQ.map((q) => q.id).join(', '));
+  const optWords = cfg.questions.flatMap((q) => q.options.map((o) => words(o.text)));
+  const longO = cfg.questions.flatMap((q) => q.options.filter((o) => words(o.text) > 14).map((o) => q.id));
+  check(`Alternativas com no máximo 14 palavras (maior: ${Math.max(...optWords)})`, longO.length === 0, longO.join(', '));
   const tbTexts = cfg.tiebreakers.flatMap((t) => t.pair.map((id) => t[id]));
   check(`Desempates com no máximo 15 palavras (maior: ${Math.max(...tbTexts.map(words))})`, tbTexts.every((s) => words(s) <= 15));
   const notes = cfg.theologians.flatMap((t) => Object.values(t.notes));
@@ -198,59 +214,70 @@ function webpSize(buf) {
   check(`Desempates: ${cfg.tiebreakers.length} pares (esperado 28, todos distintos)`,
     cfg.tiebreakers.length === 28 && new Set(cfg.tiebreakers.map((t) => t.pair.slice().sort().join())).size === 28);
 
-  // Regressão: mesmo cálculo da versão publicada, com os mesmos vetores e configurações.
+  // Regressão: o núcleo de cálculo é o mesmo texto da versão publicada, com os mesmos vetores e limites.
+  // As perguntas mudaram de formato; para comparar resultados, cada resposta nova (posição no eixo) é
+  // convertida para a afirmação antiga de mesmo id: direta recebe v, invertida recebe 100 - v.
   if (baselineHtml) {
+    const core = (html) => { const m = html.match(/ {2}var Score = \{[\s\S]*?\n {2}\};\n/); return m ? m[0] : null; };
+    const coreNew = core(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), coreOld = core(baselineHtml);
+    check(`Núcleo de cálculo (Score) com texto idêntico ao da versão ${BASELINE_COMMIT}`, !!coreNew && coreNew === coreOld, coreNew ? `${coreNew.length} caracteres` : 'não encontrado');
     const { ctx: cb, page: pb } = await open(browser, {}, '/__baseline.html');
     const oldCfg = await pb.evaluate(() => JSON.parse(JSON.stringify(window.Afinidade.config)));
     const sameData =
       JSON.stringify(oldCfg.settings) === JSON.stringify(cfg.settings) &&
       JSON.stringify(oldCfg.traditions.map((t) => [t.id, t.vector, t.original])) === JSON.stringify(cfg.traditions.map((t) => [t.id, t.vector, t.original])) &&
       JSON.stringify(oldCfg.theologians.map((t) => [t.id, t.vector])) === JSON.stringify(cfg.theologians.map((t) => [t.id, t.vector])) &&
-      JSON.stringify(oldCfg.questions.map((q) => [q.id, q.dim, q.direction])) === JSON.stringify(cfg.questions.map((q) => [q.id, q.dim, q.direction])) &&
-      JSON.stringify(oldCfg.tiebreakers.map((t) => t.pair)) === JSON.stringify(cfg.tiebreakers.map((t) => t.pair)) &&
-      JSON.stringify(oldCfg.scale.map((s) => s.value)) === JSON.stringify(cfg.scale.map((s) => s.value));
-    check(`Vetores, perguntas (id, eixo, sentido), pares de desempate e limites idênticos aos da versão ${BASELINE_COMMIT}`, sameData);
+      JSON.stringify(oldCfg.questions.map((q) => [q.id, q.dim])) === JSON.stringify(cfg.questions.map((q) => [q.id, q.dim])) &&
+      JSON.stringify(oldCfg.tiebreakers.map((t) => t.pair)) === JSON.stringify(cfg.tiebreakers.map((t) => t.pair));
+    check(`Vetores, ids e eixos das perguntas, pares de desempate e limites idênticos aos da versão ${BASELINE_COMMIT}`, sameData);
+    const oldDir = Object.fromEntries(oldCfg.questions.map((q) => [q.id, q.direction]));
     const samples = []; let seed = 99;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
     for (let n = 0; n < 3000; n++) {
-      const a = {}; cfg.questions.forEach((q) => { const r = rnd(); a[q.id] = r < 0.12 ? null : [0, 25, 50, 75, 100][Math.floor(rnd() * 5)]; }); samples.push(a);
+      const pk = {}; cfg.questions.forEach((q) => { pk[q.id] = rnd() < 0.12 ? null : Math.floor(rnd() * q.options.length); }); samples.push(toAnswers(cfg, pk));
     }
-    cfg.traditions.forEach((t) => samples.push(syntheticRounded(cfg, t.vector), syntheticPrecise(cfg, t.vector)));
-    const run = (pg) => pg.evaluate((S) => S.map((a) => { const r = window.Afinidade.Score.evaluate(a); const w = r.ranking ? window.Afinidade.config.traditions.find((t) => t.id === r.ranking[0].id) : null; return JSON.stringify([r, w ? window.Afinidade.Score.influence(a, w.vector) : null]); }), samples);
-    const [o, nw] = [await run(pb), await run(p0)];
+    cfg.traditions.forEach((t) => samples.push(...[syntheticPersona(cfg, t.id), syntheticNearest(cfg, t.vector), syntheticPrecise(cfg, t.vector)].map((pk) => toAnswers(cfg, pk))));
+    const asOld = samples.map((a) => Object.fromEntries(Object.entries(a).map(([id, v]) => [id, v === null ? null : (oldDir[id] === 1 ? v : 100 - v)])));
+    const run = (pg, S) => pg.evaluate((S) => S.map((a) => { const r = window.Afinidade.Score.evaluate(a); const w = r.ranking ? window.Afinidade.config.traditions.find((t) => t.id === r.ranking[0].id) : null; return JSON.stringify([r, w ? window.Afinidade.Score.influence(a, w.vector) : null]); }), S);
+    const [o, nw] = [await run(pb, asOld), await run(p0, samples)];
     const diff = o.filter((x, i) => x !== nw[i]).length;
     check(`Cálculo idêntico ao da versão ${BASELINE_COMMIT} em ${samples.length} respondentes (afinidades, ranking, empate, teólogos, pesos)`, diff === 0, `${diff} divergências`);
     await cb.close();
   } else check('Regressão do cálculo: versão de referência disponível no git', false);
 
   const synth = [];
+  const tname = (id) => cfg.traditions.find((x) => x.id === id).name;
   for (const t of cfg.traditions) {
-    for (const [kind, fn] of [['arredondado', syntheticRounded], ['preciso', syntheticPrecise]]) {
-      const ans = fn(cfg, t.vector);
-      const r = await p0.evaluate((a) => window.Afinidade.Score.evaluate(a), ans);
+    for (const [kind, picks] of [['persona', syntheticPersona(cfg, t.id)], ['mais próximo', syntheticNearest(cfg, t.vector)], ['preciso', syntheticPrecise(cfg, t.vector)]]) {
+      const r = await p0.evaluate((a) => window.Afinidade.Score.evaluate(a), toAnswers(cfg, picks));
       const top = r.ranking[0], second = r.ranking[1];
-      synth.push({ trad: t.name, kind, top: top.id, aff: top.aff, second: second.id, gap: r.gap, tie: !!r.tie, theo: r.theologians[0].id });
-      check(`Sintético ${kind} ${t.name} → 1º lugar ${cfg.traditions.find((x) => x.id === top.id).name}`,
-        top.id === t.id, `${(top.aff * 100).toFixed(1)}%, vantagem ${r.gap.toFixed(1)} p.p. sobre ${cfg.traditions.find((x) => x.id === second.id).name}${r.tie ? ' (empate)' : ''}; teólogo: ${r.theologians[0].id}`);
+      const dev = Math.max(...r.vector.map((u, i) => Math.abs(u - t.vector[i])));
+      synth.push({ trad: t.name, kind, top: top.id, aff: top.aff, second: second.id, gap: r.gap, tie: !!r.tie, theo: r.theologians[0].id, vector: r.vector, maxDev: dev });
+      const okDev = kind !== 'persona' || dev <= 20;
+      check(`Sintético ${kind} ${t.name} → 1º lugar ${tname(top.id)}`, top.id === t.id && okDev,
+        `${(top.aff * 100).toFixed(1)}%, vantagem ${r.gap.toFixed(1)} p.p. sobre ${tname(second.id)}${r.tie ? ' (empate)' : ''}; maior desvio do vetor ${dev.toFixed(1)}; teólogo: ${r.theologians[0].id}`);
     }
   }
 
   const ids = cfg.questions.map((q) => q.id);
   const fill = (v) => Object.fromEntries(ids.map((id) => [id, v]));
-  const mixed = Object.fromEntries(ids.map((id, i) => [id, i % 2 ? null : 50]));
-  for (const [name, ans] of [['tudo neutro', fill(50)], ['tudo “não sei”', fill(null)], ['metade neutro, metade “não sei”', mixed],
-    ['neutro com 2 opiniões isoladas', { ...fill(50), A1: 100, G1: 0 }], ['concordo totalmente com tudo (aquiescência)', fill(100)]]) {
-    const r = await p0.evaluate((a) => window.Afinidade.Score.evaluate(a), ans);
-    check(`Perfil indefinido: ${name}`, r.status.defined === false && !r.ranking, `motivo=${r.status.reason}, sinal=${r.status.signal.toFixed(1)}`);
+  const midOrUnsure = Object.fromEntries(cfg.questions.map((q) => { const i = q.options.findIndex((o) => o.v === 50); return [q.id, i < 0 ? null : i]; }));
+  const fewAnswered = Object.fromEntries(cfg.questions.map((q, i) => [q.id, i < 5 ? syntheticPersona(cfg, 'cat')[q.id] : null]));
+  const isolated = { ...midOrUnsure, A1: cfg.questions[0].options.findIndex((o) => o.v === 100), G1: cfg.questions[4].options.findIndex((o) => o.v === 0) };
+  for (const [name, picks, reason] of [['tudo “não sei”', fill(null), 'few'], ['só cinco respostas, o resto “não sei”', fewAnswered, 'few'],
+    ['só alternativas do centro do eixo, o resto “não sei”', midOrUnsure, null], ['centro com 2 opiniões isoladas', isolated, 'few'],
+    ['respostas que se anulam em todos os eixos', flatPicks(cfg), 'flat']]) {
+    const r = await p0.evaluate((a) => window.Afinidade.Score.evaluate(a), toAnswers(cfg, picks));
+    check(`Perfil indefinido: ${name}`, r.status.defined === false && !r.ranking && (!reason || r.status.reason === reason), `motivo=${r.status.reason}, sinal=${r.status.signal.toFixed(1)}`);
   }
 
   const tieCase = await p0.evaluate((cfg) => {
     let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
     for (let n = 0; n < 20000; n++) {
-      const ans = {};
-      cfg.questions.forEach((q) => { ans[q.id] = [0, 25, 50, 75, 100][Math.floor(rnd() * 5)]; });
+      const picks = {}, ans = {};
+      cfg.questions.forEach((q) => { const i = Math.floor(rnd() * q.options.length); picks[q.id] = i; ans[q.id] = q.options[i].v; });
       const r = window.Afinidade.Score.evaluate(ans);
-      if (r.tie && r.gap > 1) return { ans, tie: r.tie, gap: r.gap };
+      if (r.tie && r.gap > 1) return { picks, tie: r.tie, gap: r.gap };
     }
     return null;
   }, cfg);
@@ -293,7 +320,7 @@ function webpSize(buf) {
     const mode = ['keyboard', 'mouse', 'mixed'][cfg.traditions.indexOf(t) % 3];
     const { ctx, page, errors, external } = await open(browser);
     const introW = await overflow(page);
-    const widths = await playThroughUI(page, syntheticRounded(cfg, t.vector), mode);
+    const widths = await playThroughUI(page, syntheticPersona(cfg, t.id), mode);
     let tieSeen = false;
     if (await page.isVisible('#screen-tie')) {
       tieSeen = true;
@@ -315,10 +342,13 @@ function webpSize(buf) {
     const title = (await page.textContent('#result-title')).trim();
     const theo = (await page.textContent('#result-theo strong')).trim();
     const infl = await page.$$eval('#decisive li', (els) => els.length);
+    const shown = await page.$$eval('#decisive li', (els) => els.map((li) => li.querySelector('.m').textContent.replace(/^Sua resposta: /, '')));
+    const allOpts = new Set(cfg.questions.flatMap((q) => q.options.map((o) => o.text)));
+    const decisiveOk = shown.length === 3 && shown.every((s) => allOpts.has(s));
     widths.push(introW, resW);
     const worst = Math.max(...widths.map((w) => w.scrollWidth - w.width));
     maxScroll = Math.max(maxScroll, worst);
-    check(`Interface (${mode}) ${t.name}: resultado “${title}”`, title === t.name && fold.every(Boolean) && closed && top3 === 3 && infl === 3 && avatarOk,
+    check(`Interface (${mode}) ${t.name}: resultado “${title}”`, title === t.name && fold.every(Boolean) && closed && top3 === 3 && infl === 3 && decisiveOk && avatarOk,
       `teólogo: ${theo} (${cfg.photos[theoId] ? 'retrato' : 'iniciais'}); 1ª tela completa: ${fold.every(Boolean)}; detalhes fechados: ${closed}${tieSeen ? '; passou pelo desempate' : ''}; excesso horizontal ${worst}px`);
     allErrors.push(...errors); allExternal.push(...external);
     await ctx.close();
@@ -326,9 +356,9 @@ function webpSize(buf) {
   check('Sem rolagem horizontal em 375 px (abertura, 20 perguntas, desempate e resultado com detalhes abertos)', maxScroll <= 0, `excesso máximo ${maxScroll}px`);
 
   // ---------------------------------------------------------------- 4. Indefinido pela interface
-  for (const [name, v] of [['tudo neutro', 50], ['tudo “não sei”', null]]) {
+  for (const [name, picks] of [['respostas que se anulam', flatPicks(cfg)], ['tudo “não sei”', fill(null)]]) {
     const { ctx, page, errors, external } = await open(browser);
-    await playThroughUI(page, fill(v), 'keyboard');
+    await playThroughUI(page, picks, 'keyboard');
     await page.waitForSelector('#screen-result:not([hidden])');
     const title = (await page.textContent('#result-title')).trim();
     const hiddenBody = await page.isHidden('#result-body') && await page.isHidden('#more');
@@ -342,7 +372,7 @@ function webpSize(buf) {
   if (tieCase) {
     for (const choice of ['b', 'none']) {
       const { ctx, page, errors, external } = await open(browser);
-      await playThroughUI(page, tieCase.ans, 'keyboard');
+      await playThroughUI(page, tieCase.picks, 'mixed');
       const onTie = await page.isVisible('#screen-tie');
       const opts = await page.$$eval('#tie-options .choice', (els) => els.map((e) => e.dataset.tie));
       const expectedPair = [tieCase.tie.a, tieCase.tie.b].sort().join();
@@ -367,7 +397,7 @@ function webpSize(buf) {
   // ---------------------------------------------------------------- 6. Download da imagem em 3x
   for (const tid of ['wes', 'ort']) {
     const { ctx, page, errors, external } = await open(browser);
-    await playThroughUI(page, syntheticRounded(cfg, cfg.traditions.find((t) => t.id === tid).vector), 'keyboard');
+    await playThroughUI(page, syntheticPersona(cfg, tid), 'keyboard');
     if (await page.isVisible('#screen-tie')) await page.keyboard.press('1');
     await page.waitForSelector('#screen-result:not([hidden])');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-download')]);
@@ -392,7 +422,7 @@ function webpSize(buf) {
     await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.idx === 0 && !s.busy; });
     await settle(page); results.push(['pergunta', await audit(page)]);
     await page.click('#btn-back');
-    await playThroughUI(page, syntheticRounded(cfg, cfg.traditions.find((t) => t.id === 'lut').vector), 'keyboard');
+    await playThroughUI(page, syntheticPersona(cfg, 'lut'), 'keyboard');
     if (await page.isVisible('#screen-tie')) await page.keyboard.press('1');
     await page.waitForSelector('#screen-result:not([hidden])');
     await page.click('#more summary'); await settle(page);
@@ -437,13 +467,47 @@ function webpSize(buf) {
     const fIntro = await foot();
     check('Rodapé “Feito por Paulo Henrique Dias · Em desenvolvimento” visível no início sem rolar', fIntro.shown && fIntro.inView && /Feito por Paulo Henrique Dias/.test(fIntro.text) && /Em desenvolvimento/.test(fIntro.text), fIntro.text);
     await page.click('#btn-start');
-    const labels = await page.$$eval('#q-options .answer', (els) => els.map((e) => e.querySelector('.answer__label').textContent.trim()));
+    const shown = async () => page.evaluate(() => [...document.querySelectorAll('#q-options .answer')].map((e) => [e.querySelector('.answer__label').textContent.trim(), e.querySelector('.key').textContent.trim(), e.getAttribute('aria-pressed')]));
+    const st0 = await page.evaluate(() => { const s = window.Afinidade._state(); return { qid: s.order[0], order: s.optOrder }; });
+    const q0 = cfg.questions.find((q) => q.id === st0.qid);
+    const view0 = await shown();
     const fQuiz = await foot();
-    check('Pergunta: cinco opções com o texto da escala escrito, sem rodapé', labels.join('|') === cfg.scale.map((x) => x.label).join('|') && !fQuiz.shown, labels.join(' · '));
+    check('Pergunta: alternativas escritas por extenso, na ordem sorteada, com atalhos 1 a n, sem rodapé',
+      view0.length === q0.options.length && view0.map((x) => x[0]).join('|') === st0.order[q0.id].map((i) => q0.options[i].text).join('|') &&
+      view0.every((x, i) => x[1] === String(i + 1)) && !fQuiz.shown, `${q0.text} → ${view0.map((x) => x[1] + ' ' + x[0]).join(' · ')}`);
+    await page.keyboard.press('1');
+    await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.idx === 1 && !s.busy; });
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.idx === 0 && !s.busy; });
+    const back0 = await shown();
+    const pick0 = await page.evaluate((id) => window.Afinidade._state().picks[id], q0.id);
+    check('Tecla 1 marca a primeira alternativa mostrada; ao voltar, a ordem e a marcação se mantêm',
+      pick0 === st0.order[q0.id][0] && back0.map((x) => x[0]).join('|') === view0.map((x) => x[0]).join('|') && back0[0][2] === 'true' && back0.slice(1).every((x) => x[2] === 'false'));
+    const { ctx: cx2, page: pg2 } = await open(browser);
+    const order2 = await pg2.evaluate(() => window.Afinidade._state().optOrder);
+    await cx2.close();
+    const differs = cfg.questions.filter((q) => order2[q.id].join() !== st0.order[q.id].join()).length;
+    check(`Ordem das alternativas sorteada a cada visita (${differs} de 20 perguntas com ordem diferente entre duas visitas)`, differs >= 10);
     await page.click('#btn-back');
     const fam = await page.evaluate(() => getComputedStyle(document.body).fontFamily + ' / ' + (document.fonts.check('18px Geist') ? 'carregada' : 'ausente'));
     check('Fonte Geist servida do próprio site', /Geist/.test(fam) && fam.endsWith('carregada'), fam);
     await ctx.close();
+  }
+
+  // Prévia de compartilhamento (WhatsApp, Instagram, redes): Open Graph com imagem 1200x630 em URL absoluta.
+  {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const head = html.slice(0, html.indexOf('</head>'));
+    const meta = (attr, key) => { const m = head.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`)); return m ? m[1] : null; };
+    const og = Object.fromEntries(['og:title', 'og:description', 'og:type', 'og:url', 'og:image', 'og:image:width', 'og:image:height', 'og:image:alt', 'og:locale'].map((k) => [k, meta('property', k)]));
+    const png = fs.readFileSync(path.join(ROOT, 'og-image.png'));
+    const isPng = png.slice(1, 4).toString() === 'PNG', pw = png.readUInt32BE(16), ph = png.readUInt32BE(20);
+    const res = await new Promise((r) => http.get(BASE + '/og-image.png', (x) => { x.resume(); r(x.statusCode); }));
+    check('Prévia de compartilhamento: Open Graph completo, imagem PNG 1200×630 com URL absoluta, abaixo de 300 KB',
+      Object.values(og).every(Boolean) && og['og:image'] === 'https://phdiasx.github.io/afinidade-teologica/og-image.png' && og['og:url'] === 'https://phdiasx.github.io/afinidade-teologica/' &&
+      og['og:image:width'] === '1200' && og['og:image:height'] === '630' && meta('name', 'twitter:card') === 'summary_large_image' &&
+      isPng && pw === 1200 && ph === 630 && png.length < 300 * 1024 && res === 200,
+      `${og['og:title']} · ${pw}x${ph}, ${(png.length / 1024).toFixed(0)} KiB`);
   }
 
   check('Sem erro no console em nenhuma execução (inclui violações de CSP)', allErrors.length === 0, allErrors.slice(0, 5).join(' | '));
@@ -469,7 +533,7 @@ function webpSize(buf) {
       await settle(page);
       await page.screenshot({ path: path.join(SHOTS, `pergunta-${w}-${name}.png`) });
       await page.click('#btn-back');
-      await playThroughUI(page, syntheticPrecise(cfg, cfg.traditions.find((t) => t.id === 'lut').vector), 'keyboard');
+      await playThroughUI(page, syntheticPersona(cfg, 'lut'), 'keyboard');
       if (await page.isVisible('#screen-tie')) await page.keyboard.press('1');
       await page.waitForSelector('#screen-result:not([hidden])');
       await page.evaluate(() => document.querySelectorAll('#screen-result img').forEach((i) => { i.loading = 'eager'; }));
@@ -511,7 +575,7 @@ function webpSize(buf) {
       await page.waitForFunction(() => { const s = window.Afinidade._state(); return s.idx === 0 && !s.busy; });
       await runAxe('pergunta com opção marcada');
       await page.click('#btn-back');
-      await playThroughUI(page, syntheticRounded(cfg, cfg.traditions.find((t) => t.id === 'lut').vector), 'keyboard');
+      await playThroughUI(page, syntheticPersona(cfg, 'lut'), 'keyboard');
       if (await page.isVisible('#screen-tie')) await page.keyboard.press('1');
       await page.waitForSelector('#screen-result:not([hidden])');
       await page.click('#more summary');

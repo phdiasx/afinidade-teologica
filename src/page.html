@@ -8,7 +8,20 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Vinte afirmações para estimar sua afinidade com oito tradições cristãs.">
+<meta name="description" content="Vinte perguntas para estimar sua afinidade com oito tradições cristãs.">
+<link rel="canonical" href="https://phdiasx.github.io/afinidade-teologica/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Afinidade teológica">
+<meta property="og:title" content="Com qual tradição cristã você tem mais afinidade?">
+<meta property="og:description" content="Vinte perguntas para estimar sua afinidade com oito tradições cristãs.">
+<meta property="og:url" content="https://phdiasx.github.io/afinidade-teologica/">
+<meta property="og:image" content="https://phdiasx.github.io/afinidade-teologica/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Afinidade teológica: com qual tradição cristã você tem mais afinidade? 20 perguntas, 8 tradições, 21 teólogos.">
+<meta name="twitter:card" content="summary_large_image">
 <title>Afinidade teológica</title>
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -20,7 +33,7 @@
 .intro .lead { font-size: clamp(1.25rem, 3.2vw, 1.5rem); color: var(--muted); margin: 0 0 40px; max-width: 30ch; }
 
 /* ---------- Pergunta ---------- */
-.quiz { min-height: calc(100svh - 72px); display: flex; flex-direction: column; padding-bottom: 28px; overflow-x: clip; overflow-clip-margin: 24px; } /* a afirmação que entra deslizando não cria rolagem lateral */
+.quiz { min-height: calc(100svh - 72px); display: flex; flex-direction: column; padding-bottom: 28px; overflow-x: clip; overflow-clip-margin: 24px; } /* a pergunta que entra deslizando não cria rolagem lateral */
 .quiz__bar { display: flex; align-items: center; gap: 12px; padding: 8px 0 0; }
 .quiz__bar .iconbtn { margin-left: -10px; }
 .progress { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
@@ -31,11 +44,11 @@
 .stage.go-prev { animation: from-left .34s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes from-right { from { transform: translateX(56px); } to { transform: none; } }
 @keyframes from-left { from { transform: translateX(-56px); } to { transform: none; } }
-.statement { font-size: clamp(1.625rem, 6.4vw, 2.75rem); line-height: 1.18; letter-spacing: -.025em; font-weight: 600; margin: 0; }
+.statement { font-size: clamp(1.5rem, 5.8vw, 2.5rem); line-height: 1.2; letter-spacing: -.025em; font-weight: 600; margin: 0; }
 .answers { display: grid; gap: 10px; }
 .answer {
-  font: inherit; font-size: 1.125rem; font-weight: 500; color: var(--text); text-align: left;
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 12px 10px 20px;
+  font: inherit; font-size: 1.125rem; font-weight: 500; line-height: 1.35; color: var(--text); text-align: left;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 12px 12px 12px 18px;
   background: var(--surface); border: 2px solid transparent; border-radius: 16px; cursor: pointer;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
 }
@@ -173,7 +186,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 
   <section class="screen intro" id="screen-intro" aria-labelledby="intro-title">
     <h1 id="intro-title" tabindex="-1">Com qual tradição cristã você tem mais afinidade?</h1>
-    <p class="lead">Responda a vinte afirmações em cinco minutos.</p>
+    <p class="lead">Responda a vinte perguntas em cinco minutos.</p>
     <div><button type="button" class="btn btn--primary" id="btn-start">Começar</button></div>
   </section>
 
@@ -276,7 +289,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
        S Sacramentos       0 memorial          100 meio eficaz de graça
        D Dons espirituais  0 cessaram          100 plenamente atuais
        E Leitura bíblica   0 inerrância        100 histórico-crítica
-     direction: 1 = concordar puxa para 100; -1 = concordar puxa para 0.
+     Cada alternativa traz v, sua posição de 0 a 100 no eixo da pergunta.
      photos é preenchido pelo build a partir de src/credits.json.
      ===================================================================== -->
 <script>
@@ -284,15 +297,8 @@ window.QUIZ_CONFIG = (function () {
   'use strict';
   function deepFreeze(o) { Object.values(o).forEach(function (v) { if (v && typeof v === 'object') deepFreeze(v); }); return Object.freeze(o); }
   return deepFreeze({
-    version: '2.0.0',
+    version: '3.0.0',
     settings: { tieThreshold: 5, minOpinative: 6, minDimensions: 3, minSignal: 7.5 },
-    scale: [
-      { value: 0,   label: 'Discordo totalmente', key: '1' },
-      { value: 25,  label: 'Discordo',            key: '2' },
-      { value: 50,  label: 'Neutro',              key: '3' },
-      { value: 75,  label: 'Concordo',            key: '4' },
-      { value: 100, label: 'Concordo totalmente', key: '5' }
-    ],
     unsure: { label: 'Não sei', key: '0' },
     dimensions: [
       { id: 'A', name: 'Autoridade',       radar: ['Autoridade'],         low: 'só a Escritura',  high: 'Escritura, Tradição e Magistério' },
@@ -301,28 +307,127 @@ window.QUIZ_CONFIG = (function () {
       { id: 'D', name: 'Dons espirituais', radar: ['Dons'],               low: 'cessaram',        high: 'plenamente atuais' },
       { id: 'E', name: 'Leitura bíblica',  radar: ['Leitura', 'bíblica'], low: 'inerrância',      high: 'histórico-crítica' }
     ],
+    // Cada pergunta tem alternativas que ocupam uma posição (v, de 0 a 100) no eixo dela.
+    // like: tradições cuja posição típica a alternativa descreve. Cada tradição aparece em
+    // exatamente uma alternativa por pergunta; o campo não é mostrado e não entra no cálculo
+    // (serve para documentar e para os testes). A ordem das alternativas é sorteada na tela.
     questions: [
-      { id: 'A1', dim: 'A', direction: 1,  text: 'Para entender a Bíblia, precisamos da interpretação que a Igreja guardou ao longo dos séculos.' },
-      { id: 'A2', dim: 'A', direction: 1,  text: 'Quando os líderes da Igreja definem oficialmente uma doutrina, todos os fiéis devem aceitá-la.' },
-      { id: 'A3', dim: 'A', direction: -1, text: 'Com a ajuda de Deus, qualquer pessoa sincera entende o essencial da Bíblia lendo sozinha.' },
-      { id: 'A4', dim: 'A', direction: -1, text: 'Nenhuma tradição, concílio ou líder religioso tem autoridade sobre a consciência; só a Bíblia tem.' },
-      { id: 'G1', dim: 'G', direction: 1,  text: 'Deus oferece a salvação a todos, mas cabe a cada pessoa aceitá-la ou recusá-la livremente.' },
-      { id: 'G2', dim: 'G', direction: 1,  text: 'Quem teve fé verdadeira pode se afastar de Deus e perder a salvação.' },
-      { id: 'G3', dim: 'G', direction: -1, text: 'A salvação é obra exclusiva de Deus: a pessoa não coopera em nada, apenas recebe.' },
-      { id: 'G4', dim: 'G', direction: -1, text: 'Antes da criação, Deus escolheu quem seria salvo, sem depender do que cada um faria.' },
-      { id: 'S1', dim: 'S', direction: 1,  text: 'No batismo, Deus de fato perdoa e dá vida nova; não é só um testemunho.' },
-      { id: 'S2', dim: 'S', direction: 1,  text: 'Na Ceia do Senhor (a comunhão), Cristo está realmente presente no pão e no vinho.' },
-      { id: 'S3', dim: 'S', direction: -1, text: 'A Ceia é, acima de tudo, um memorial para lembrar o sacrifício de Cristo.' },
-      { id: 'S4', dim: 'S', direction: -1, text: 'Batismo e Ceia são símbolos; a graça vem pela fé pessoal, não pelo rito.' },
-      { id: 'D1', dim: 'D', direction: 1,  text: 'Deus continua concedendo dons como línguas e profecia, assim como nos tempos dos apóstolos.' },
-      { id: 'D2', dim: 'D', direction: 1,  text: 'Quando a igreja ora com fé por um doente, é normal esperar uma cura milagrosa.' },
-      { id: 'D3', dim: 'D', direction: -1, text: 'Línguas e profecias cumpriram seu papel no início da Igreja e não são mais necessárias.' },
-      { id: 'D4', dim: 'D', direction: -1, text: 'Hoje Deus nos guia pela Bíblia e pela sabedoria, não por visões, sonhos ou profecias.' },
-      { id: 'E1', dim: 'E', direction: 1,  text: 'Relatos como a criação em seis dias ou Jonas no peixe são simbólicos, não históricos.' },
-      { id: 'E2', dim: 'E', direction: 1,  text: 'A Bíblia pode conter erros de história ou de ciência sem perder seu valor espiritual.' },
-      { id: 'E3', dim: 'E', direction: -1, text: 'Tudo o que a Bíblia afirma é verdadeiro, inclusive sobre história e natureza.' },
-      { id: 'E4', dim: 'E', direction: -1, text: 'Os milagres dos Evangelhos aconteceram de fato, do jeito que foram registrados.' }
-    ],
+      { id: 'A1', dim: 'A', text: 'Numa dúvida de fé, quem tem a palavra final?', options: [
+        { v: 0,   like: ['bat', 'pen'], text: 'A Bíblia, que qualquer cristão pode ler e entender.' },
+        { v: 25,  like: ['ref', 'lut'], text: 'A Bíblia, lida com a ajuda das confissões de fé da igreja.' },
+        { v: 50,  like: ['wes', 'lib'], text: 'A Bíblia, junto com a razão e a experiência.' },
+        { v: 75,  like: ['ort'],        text: 'A Tradição da Igreja, guardada pelos concílios e pelos santos.' },
+        { v: 100, like: ['cat'],        text: 'O ensino oficial da Igreja, que interpreta a Bíblia e a Tradição.' } ] },
+      { id: 'A2', dim: 'A', text: 'Qual o peso dos credos e concílios da Igreja antiga?', options: [
+        { v: 0,   like: ['bat', 'pen'],        text: 'Nenhum por si; só valem quando repetem a Bíblia.' },
+        { v: 25,  like: ['ref', 'lut', 'wes'], text: 'Resumem bem a fé, mas a Bíblia pode corrigi-los.' },
+        { v: 25,  like: ['lib'],               text: 'Refletem sua época e podem ser reinterpretados hoje.' },
+        { v: 100, like: ['cat', 'ort'],        text: 'Expressam a fé verdadeira de forma definitiva.' } ] },
+      { id: 'A3', dim: 'A', text: 'Quem pode interpretar a Bíblia com segurança?', options: [
+        { v: 0,   like: ['bat', 'pen'],        text: 'Qualquer cristão sincero, guiado pelo Espírito Santo.' },
+        { v: 25,  like: ['ref', 'lut', 'wes'], text: 'Cada cristão, com a ajuda de pastores bem preparados.' },
+        { v: 50,  like: ['lib'],               text: 'Cada um, usando a razão e o conhecimento atual.' },
+        { v: 75,  like: ['ort'],               text: 'A Igreja reunida, fiel ao que os santos sempre ensinaram.' },
+        { v: 100, like: ['cat'],               text: 'Os bispos da Igreja, que têm a palavra final.' } ] },
+      { id: 'A4', dim: 'A', text: 'Além da Bíblia, existe outra fonte de autoridade para a fé?', options: [
+        { v: 0,   like: ['bat', 'pen', 'ref'], text: 'Não. A Bíblia é a única regra de fé.' },
+        { v: 25,  like: ['lut'],               text: 'Não, mas a tradição antiga ajuda a ler bem a Bíblia.' },
+        { v: 50,  like: ['wes', 'lib'],        text: 'Sim: a razão e a experiência, ao lado da Bíblia.' },
+        { v: 75,  like: ['ort'],               text: 'Sim: a Tradição viva da Igreja, da qual a Bíblia faz parte.' },
+        { v: 100, like: ['cat'],               text: 'Sim: a Tradição e o ensino oficial da Igreja.' } ] },
+
+      { id: 'G1', dim: 'G', text: 'Como uma pessoa passa a crer em Deus?', options: [
+        { v: 0,   like: ['ref'],        text: 'Deus muda o coração de quem escolheu, e então a pessoa crê.' },
+        { v: 25,  like: ['lut'],        text: 'Só a graça de Deus gera a fé; sozinha, ninguém consegue crer.' },
+        { v: 75,  like: ['bat', 'pen'], text: 'Ouve o Evangelho e decide, livremente, aceitar Jesus.' },
+        { v: 75,  like: ['wes', 'cat'], text: 'Deus a ajuda primeiro, e ela coopera livremente com essa ajuda.' },
+        { v: 100, like: ['ort', 'lib'], text: 'Num caminho de toda a vida, em que Deus e a pessoa agem juntos.' } ] },
+      { id: 'G2', dim: 'G', text: 'Quem foi salvo de verdade pode perder a salvação?', options: [
+        { v: 0,   like: ['ref', 'bat'],        text: 'Não. Quem Deus salvou, ele guarda até o fim.' },
+        { v: 50,  like: ['lib'],               text: 'Deus não desiste de ninguém; no fim, seu amor alcança todos.' },
+        { v: 75,  like: ['lut', 'wes', 'pen'], text: 'Pode, se abandonar a fé por escolhas persistentes.' },
+        { v: 100, like: ['cat', 'ort'],        text: 'Pode; pecados graves rompem com Deus até haver arrependimento.' } ] },
+      { id: 'G3', dim: 'G', text: 'Deus escolheu, antes da criação, quem seria salvo?', options: [
+        { v: 0,   like: ['ref'],               text: 'Sim, por pura graça, sem depender do que cada um faria.' },
+        { v: 25,  like: ['lut'],               text: 'Escolheu quem salvar, mas não destinou ninguém à perdição.' },
+        { v: 50,  like: ['cat'],               text: 'É um mistério: Deus escolhe, e nossa liberdade continua real.' },
+        { v: 75,  like: ['wes', 'bat', 'pen'], text: 'Escolheu os que ele já sabia que iriam crer.' },
+        { v: 100, like: ['ort', 'lib'],        text: 'Não. Deus quer salvar todos, e cada um responde livremente.' } ] },
+      { id: 'G4', dim: 'G', text: 'As boas obras têm algum papel na salvação?', options: [
+        { v: 0,   like: ['ref', 'lut', 'bat'], text: 'Nenhum. Somos salvos só pela fé; as obras são fruto dela.' },
+        { v: 75,  like: ['wes', 'pen'],        text: 'Não salvam, mas sem uma vida santa ninguém segue salvo.' },
+        { v: 75,  like: ['cat'],               text: 'Sim; feitas com a graça de Deus, fazem crescer na salvação.' },
+        { v: 75,  like: ['lib'],               text: 'Viver o amor e a justiça é o que realmente importa.' },
+        { v: 100, like: ['ort'],               text: 'Salvação é transformação; oração, jejum e esforço fazem parte dela.' } ] },
+
+      { id: 'S1', dim: 'S', text: 'O que acontece no batismo?', options: [
+        { v: 0,   like: ['bat', 'pen'],        text: 'A pessoa dá testemunho público de que já foi salva.' },
+        { v: 25,  like: ['lib'],               text: 'A pessoa é acolhida na comunidade, num gesto simbólico.' },
+        { v: 50,  like: ['ref', 'wes'],        text: 'Deus marca a pessoa com o sinal da sua promessa, recebida pela fé.' },
+        { v: 100, like: ['cat', 'ort', 'lut'], text: 'Deus de fato perdoa os pecados e dá nova vida.' } ] },
+      { id: 'S2', dim: 'S', text: 'O que acontece na Ceia do Senhor (a comunhão)?', options: [
+        { v: 0,   like: ['bat', 'pen'], text: 'Lembramos o sacrifício de Jesus; pão e vinho são símbolos.' },
+        { v: 25,  like: ['lib'],        text: 'A comunidade celebra sua união e o exemplo de Jesus.' },
+        { v: 50,  like: ['ref', 'wes'], text: 'Cristo está presente pelo Espírito e é recebido pela fé.' },
+        { v: 75,  like: ['lut'],        text: 'Cristo está realmente no pão e no vinho, que continuam pão e vinho.' },
+        { v: 100, like: ['cat', 'ort'], text: 'O pão e o vinho se tornam o corpo e o sangue de Cristo.' } ] },
+      { id: 'S3', dim: 'S', text: 'Qual o papel de ritos como o batismo e a Ceia?', options: [
+        { v: 0,   like: ['bat', 'pen'],        text: 'São atos de obediência; a graça vem pela fé pessoal.' },
+        { v: 25,  like: ['lib'],               text: 'São símbolos que expressam a fé e unem a comunidade.' },
+        { v: 50,  like: ['ref', 'wes'],        text: 'São meios que Deus usa para fortalecer a fé de quem crê.' },
+        { v: 100, like: ['cat', 'ort', 'lut'], text: 'São canais pelos quais Deus realmente dá sua graça.' } ] },
+      { id: 'S4', dim: 'S', text: 'Faz sentido batizar bebês?', options: [
+        { v: 0,   like: ['bat', 'pen'],        text: 'Não. O batismo é para quem já pode crer e decidir.' },
+        { v: 25,  like: ['lib'],               text: 'Pode ser uma bela cerimônia de acolhida na comunidade.' },
+        { v: 50,  like: ['ref', 'wes'],        text: 'Sim, como sinal de que a criança pertence ao povo de Deus.' },
+        { v: 100, like: ['cat', 'ort', 'lut'], text: 'Sim, porque nele Deus dá sua graça também à criança.' } ] },
+
+      { id: 'D1', dim: 'D', text: 'Dons como falar em línguas e profetizar existem hoje?', options: [
+        { v: 0,   like: ['ref'],               text: 'Não. Serviram ao início da Igreja e cessaram.' },
+        { v: 25,  like: ['lut', 'bat', 'lib'], text: 'Talvez existam, mas não são essenciais nem algo a buscar.' },
+        { v: 50,  like: ['wes'],               text: 'Sim, mas o fruto do Espírito, como o amor, importa mais.' },
+        { v: 75,  like: ['cat', 'ort'],        text: 'Sim; Deus os dá a algumas pessoas, e a Igreja discerne.' },
+        { v: 100, like: ['pen'],               text: 'Sim, e todo cristão deve buscá-los.' } ] },
+      { id: 'D2', dim: 'D', text: 'Quando a igreja ora por um doente, o que se pode esperar?', options: [
+        { v: 0,   like: ['ref', 'lib'], text: 'Conforto e força; curas milagrosas não são o esperado hoje.' },
+        { v: 25,  like: ['lut', 'bat'], text: 'Que Deus aja como quiser, em geral por médicos e remédios.' },
+        { v: 50,  like: ['wes'],        text: 'Deus pode curar e às vezes cura; oramos com fé e humildade.' },
+        { v: 75,  like: ['cat', 'ort'], text: 'Curas milagrosas acontecem, e a Igreja reconhece algumas delas.' },
+        { v: 100, like: ['pen'],        text: 'Uma cura milagrosa; isso faz parte da fé.' } ] },
+      { id: 'D3', dim: 'D', text: 'Deus fala hoje por sonhos, visões ou profecias?', options: [
+        { v: 0,   like: ['ref'],               text: 'Não. Deus fala hoje pela Bíblia, e ela basta.' },
+        { v: 25,  like: ['lut', 'bat', 'lib'], text: 'É raro, e tudo isso deve ser visto com desconfiança.' },
+        { v: 50,  like: ['wes'],               text: 'Pode falar, mas o comum é guiar pela Bíblia e pela consciência.' },
+        { v: 75,  like: ['cat', 'ort'],        text: 'Sim, sobretudo a pessoas de muita oração, e a Igreja avalia.' },
+        { v: 100, like: ['pen'],               text: 'Sim, e isso deve ser comum na vida da igreja.' } ] },
+      { id: 'D4', dim: 'D', text: 'O que é ser cheio do Espírito Santo?', options: [
+        { v: 0,   like: ['ref', 'lut', 'bat'], text: 'Viver em obediência à Palavra; não há experiência extra.' },
+        { v: 25,  like: ['lib'],               text: 'Viver com amor e compromisso com a justiça.' },
+        { v: 50,  like: ['wes'],               text: 'Uma experiência de santificação que purifica o coração.' },
+        { v: 75,  like: ['cat', 'ort'],        text: 'Crescer na oração e na vida da Igreja, com dons dados a alguns.' },
+        { v: 100, like: ['pen'],               text: 'Uma experiência depois da conversão, com o sinal de falar em línguas.' } ] },
+
+      { id: 'E1', dim: 'E', text: 'O que é a Bíblia?', options: [
+        { v: 0,   like: ['ref', 'bat', 'pen'], text: 'A Palavra de Deus, sem nenhum erro em tudo o que afirma.' },
+        { v: 25,  like: ['lut', 'wes', 'ort'], text: 'A Palavra de Deus, inspirada e confiável, na linguagem de seu tempo.' },
+        { v: 50,  like: ['cat'],               text: 'Palavra de Deus em palavras humanas, sem erro no que ensina para salvar.' },
+        { v: 100, like: ['lib'],               text: 'Um testemunho humano da fé de comunidades antigas.' } ] },
+      { id: 'E2', dim: 'E', text: 'Como ler relatos como a criação em seis dias e Jonas no peixe?', options: [
+        { v: 0,   like: ['ref', 'bat', 'pen'], text: 'Como fatos históricos, exatamente como estão escritos.' },
+        { v: 25,  like: ['lut', 'wes'],        text: 'Como fatos reais, contados com o estilo literário da época.' },
+        { v: 50,  like: ['cat', 'ort'],        text: 'Podem ser históricos ou simbólicos; o que importa é o ensinamento.' },
+        { v: 100, like: ['lib'],               text: 'Como narrativas simbólicas, sem intenção de contar história.' } ] },
+      { id: 'E3', dim: 'E', text: 'Os milagres dos Evangelhos aconteceram de fato?', options: [
+        { v: 0,   like: ['ref', 'bat', 'pen', 'lut', 'wes', 'ort'], text: 'Sim, exatamente como foram registrados.' },
+        { v: 25,  like: ['cat'], text: 'Sim, embora os autores os contem com recursos de sua época.' },
+        { v: 75,  like: [],      text: 'Alguns sim; outros foram ampliados ao serem contados.' },
+        { v: 100, like: ['lib'], text: 'São modos de expressar a fé, não relatos de fatos.' } ] },
+      { id: 'E4', dim: 'E', text: 'A Bíblia pode ter erros de história ou de ciência?', options: [
+        { v: 0,   like: ['ref', 'bat', 'pen'], text: 'Não. Tudo o que a Bíblia afirma é verdade.' },
+        { v: 25,  like: ['lut', 'wes', 'ort'], text: 'Não no que ela quer ensinar, mesmo usando a linguagem de seu tempo.' },
+        { v: 50,  like: ['cat'],               text: 'Pode, sem afetar o que ela ensina sobre Deus e a salvação.' },
+        { v: 100, like: ['lib'],               text: 'Sim, como qualquer livro antigo; seu valor é espiritual.' } ] }
+    ].map(function (q) { q.direction = 1; return q; }), // v já é a posição no eixo; direction 1 mantém o núcleo de cálculo da versão 1 sem mudança
     // original = vetor do briefing; vector = vetor usado (justificativas no README).
     traditions: [
       { id: 'cat', name: 'Católica', original: [95, 65, 100, 60, 35], vector: [95, 70, 100, 65, 45],
@@ -457,7 +562,6 @@ window.QUIZ_CONFIG = (function () {
   var TRAD = {}; C.traditions.forEach(function (t) { TRAD[t.id] = t; });
   var THEO = {}; C.theologians.forEach(function (t) { THEO[t.id] = t; });
   var TRAD_INDEX = {}; C.traditions.forEach(function (t, i) { TRAD_INDEX[t.id] = i; });
-  var SCALE_LABEL = {}; C.scale.forEach(function (s) { SCALE_LABEL[s.value] = s.label; });
 
   // ------------------------------------------------------------------
   // Núcleo de cálculo: idêntico à versão 1 (o teste de regressão compara).
@@ -587,6 +691,12 @@ window.QUIZ_CONFIG = (function () {
     var out = []; for (var r = 0; r < 4; r++) shuffle(byDim.slice()).forEach(function (l) { out.push(l[r]); });
     return out;
   }
+  // Ordem das alternativas de cada pergunta, sorteada uma vez por rodada (voltar mostra a mesma ordem).
+  function optionOrder() {
+    var o = {};
+    C.questions.forEach(function (q) { o[q.id] = shuffle(q.options.map(function (_, i) { return i; })); });
+    return o;
+  }
   function initials(name) {
     var parts = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(function (p) { return /^[A-ZÀ-Ý]/.test(p); });
     return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
@@ -597,34 +707,36 @@ window.QUIZ_CONFIG = (function () {
   // ------------------------------------------------------------------
   // Estado e navegação
   // ------------------------------------------------------------------
-  var state = { order: makeOrder(), idx: 0, answers: {}, result: null, busy: false, screen: 'intro' };
+  // answers: id -> posição no eixo (0 a 100) ou null; picks: id -> índice da alternativa escolhida.
+  function newState(screen) { return { order: makeOrder(), optOrder: optionOrder(), idx: 0, answers: {}, picks: {}, result: null, busy: false, screen: screen }; }
+  var state = newState('intro');
   var screens = ['intro', 'quiz', 'tie', 'result'];
 
   function show(name, focusId) {
     screens.forEach(function (sn) { $('screen-' + sn).hidden = sn !== name; });
-    $('site-foot').hidden = name === 'quiz'; // a tela de pergunta mostra só afirmação, escala e progresso
+    $('site-foot').hidden = name === 'quiz'; // a tela de pergunta mostra só a pergunta, as alternativas e o progresso
     state.screen = name;
     window.scrollTo(0, 0);
     var f = $(focusId);
     if (f) f.focus({ preventScroll: true });
   }
 
-  function buildOptions() {
+  function renderOptions(q) {
     var list = $('q-options'); list.textContent = '';
-    C.scale.forEach(function (opt) {
-      var b = h('button', { type: 'button', className: 'answer', 'aria-pressed': 'false', 'data-value': String(opt.value), 'aria-keyshortcuts': opt.key }, [
-        h('span', { className: 'answer__label', text: opt.label }),
-        h('span', { className: 'key', 'aria-hidden': 'true', text: opt.key })
+    state.optOrder[q.id].forEach(function (oi, pos) {
+      var key = String(pos + 1);
+      var b = h('button', { type: 'button', className: 'answer', 'aria-pressed': 'false', 'data-idx': String(oi), 'aria-keyshortcuts': key }, [
+        h('span', { className: 'answer__label', text: q.options[oi].text }),
+        h('span', { className: 'key', 'aria-hidden': 'true', text: key })
       ]);
-      b.addEventListener('click', function () { answer(opt.value); });
+      b.addEventListener('click', function () { answer(oi); });
       list.appendChild(b);
     });
-    $('q-unsure').addEventListener('click', function () { answer(null); });
   }
 
   function answeredCount() { return C.questions.filter(function (q) { return state.answers[q.id] !== undefined; }).length; }
 
-  // dir: 'next' ou 'prev' desliza a afirmação nova para dentro, pelo lado de onde ela vem.
+  // dir: 'next' ou 'prev' desliza a pergunta nova para dentro, pelo lado de onde ela vem.
   function renderQuestion(focus, dir) {
     var q = Q[state.order[state.idx]];
     var total = state.order.length;
@@ -632,6 +744,7 @@ window.QUIZ_CONFIG = (function () {
     if (text.getAttribute('data-qid') !== q.id) {
       text.textContent = q.text;
       text.setAttribute('data-qid', q.id);
+      renderOptions(q);
       var stage = $('q-stage');
       stage.classList.remove('go-next', 'go-prev');
       if (dir && !reducedMotion.matches) { void stage.offsetWidth; stage.classList.add(dir === 'prev' ? 'go-prev' : 'go-next'); }
@@ -640,11 +753,11 @@ window.QUIZ_CONFIG = (function () {
     var done = answeredCount();
     var bar = $('q-progress');
     bar.setAttribute('aria-valuenow', String(done));
-    bar.setAttribute('aria-valuetext', 'Afirmação ' + (state.idx + 1) + ' de ' + total + '; ' + done + ' respondidas');
+    bar.setAttribute('aria-valuetext', 'Pergunta ' + (state.idx + 1) + ' de ' + total + '; ' + done + ' respondidas');
     bar.firstElementChild.style.width = (done / total * 100) + '%';
-    var cur = state.answers[q.id];
+    var cur = state.answers[q.id], pick = state.picks[q.id];
     document.querySelectorAll('#q-options .answer').forEach(function (b) {
-      b.setAttribute('aria-pressed', cur !== undefined && cur !== null && Number(b.getAttribute('data-value')) === cur ? 'true' : 'false');
+      b.setAttribute('aria-pressed', pick !== undefined && pick !== null && Number(b.getAttribute('data-idx')) === pick ? 'true' : 'false');
     });
     $('q-unsure').setAttribute('aria-pressed', cur === null ? 'true' : 'false');
     $('btn-back').setAttribute('aria-label', state.idx === 0 ? 'Voltar ao início' : 'Voltar');
@@ -652,10 +765,12 @@ window.QUIZ_CONFIG = (function () {
     if (focus !== false) text.focus({ preventScroll: true });
   }
 
-  function answer(value) {
+  // oi: índice da alternativa na pergunta, ou null para "não sei".
+  function answer(oi) {
     if (state.busy || state.screen !== 'quiz') return;
     var q = Q[state.order[state.idx]];
-    state.answers[q.id] = value;
+    state.picks[q.id] = oi;
+    state.answers[q.id] = oi === null ? null : q.options[oi].v;
     renderQuestion(false);
     state.busy = true;
     setTimeout(function () { state.busy = false; next(); }, reducedMotion.matches ? 120 : 260);
@@ -672,7 +787,7 @@ window.QUIZ_CONFIG = (function () {
     state.idx--; renderQuestion(true, 'prev');
   }
   function start() { state.idx = 0; show('quiz'); renderQuestion(true, 'next'); }
-  function restart() { state = { order: makeOrder(), idx: 0, answers: {}, result: null, busy: false, screen: state.screen }; $('more').open = false; start(); }
+  function restart() { state = newState(state.screen); $('more').open = false; $('q-text').removeAttribute('data-qid'); start(); }
 
   function finish() {
     var res = Score.evaluate(state.answers);
@@ -720,7 +835,7 @@ window.QUIZ_CONFIG = (function () {
     setAvatar($('hero-avatar'), null);
     $('result-kicker').textContent = 'Resultado';
     $('result-title').textContent = 'Perfil indefinido';
-    var msg = st.reason === 'few' ? 'Poucas respostas com posição para indicar uma tradição.'
+    var msg = st.reason === 'few' ? 'Poucas respostas para indicar uma tradição com segurança.'
       : st.reason === 'dims' ? 'Faltam respostas em eixos demais para comparar.'
       : 'Suas respostas se equilibram e ficam no centro de todos os eixos.';
     $('result-pct').textContent = '';
@@ -812,7 +927,8 @@ window.QUIZ_CONFIG = (function () {
       var q = Q[x.id];
       ol.appendChild(h('li', null, [
         h('p', { className: 'q', text: q.text }),
-        h('p', { className: 'm', text: SCALE_LABEL[state.answers[q.id]] + ' · ' + DIM[q.dim].name + ' · ' + effect(x.delta * 100) })
+        h('p', { className: 'm', text: 'Sua resposta: ' + q.options[state.picks[q.id]].text }),
+        h('p', { className: 'm', text: DIM[q.dim].name + ' · ' + effect(x.delta * 100) })
       ]));
     });
   }
@@ -829,7 +945,7 @@ window.QUIZ_CONFIG = (function () {
 
   function renderMethod() {
     var m = $('method'); if (m.childElementCount) return;
-    m.appendChild(h('p', { text: 'Cada eixo é a média de quatro respostas (0 a 100, com metade das afirmações invertidas); “não sei” fica fora. Afinidade = 1 − distância euclidiana ÷ distância máxima possível. Diferença menor que 5 pontos abre um desempate.' }));
+    m.appendChild(h('p', { text: 'Cada alternativa ocupa uma posição de 0 a 100 no eixo da pergunta; o eixo é a média das quatro respostas, e “não sei” fica fora. Afinidade = 1 − distância euclidiana ÷ distância máxima possível. Diferença menor que 5 pontos abre um desempate.' }));
     var t = h('table');
     t.appendChild(h('thead', null, [h('tr', null, [h('th', { scope: 'col', text: 'Tradição' })].concat(DIMS.map(function (d) { return h('th', { scope: 'col', className: 'n', text: d, title: DIM[d].name }); })))]));
     var tb = h('tbody');
@@ -1073,7 +1189,7 @@ window.QUIZ_CONFIG = (function () {
   if (darkQuery.addEventListener) darkQuery.addEventListener('change', syncTheme);
   syncTheme();
 
-  buildOptions();
+  $('q-unsure').addEventListener('click', function () { answer(null); });
   $('btn-start').addEventListener('click', start);
   $('btn-back').addEventListener('click', back);
   $('btn-next').addEventListener('click', next);
@@ -1085,8 +1201,8 @@ window.QUIZ_CONFIG = (function () {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var tag = (e.target && e.target.tagName) || '';
     if (state.screen === 'quiz') {
-      var opt = C.scale.filter(function (o) { return o.key === e.key; })[0];
-      if (opt) { e.preventDefault(); answer(opt.value); return; }
+      var cq = Q[state.order[state.idx]], pos = /^[1-9]$/.test(e.key) ? Number(e.key) - 1 : -1;
+      if (pos >= 0 && pos < cq.options.length) { e.preventDefault(); answer(state.optOrder[cq.id][pos]); return; }
       if (e.key === C.unsure.key) { e.preventDefault(); answer(null); return; }
       if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); back(); return; }
       if (e.key === 'ArrowRight' || (e.key === 'Enter' && tag !== 'BUTTON')) { e.preventDefault(); next(); return; }
